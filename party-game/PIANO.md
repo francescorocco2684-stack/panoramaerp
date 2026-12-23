@@ -136,8 +136,14 @@ solo Disegna e Bugiardo). Tutti danno una classifica individuale; nei giochi a s
 5. **Porte trappola**: scelta segreta di una porta, alcune nascondono trappole, vince l'ultimo rimasto.
 6. **Patata bollente**: chi ha la bomba supera una piccola prova (3 bersagli o una sommetta), poi tocca il nome a cui
    passarla. Timer segreto; chi la tiene all'esplosione è eliminato; si continua fino a un vincitore.
-7. **Disegna e indovina**: chi disegna sceglie fra 3 parole proposte; il tratto appare in TV in diretta; gli altri
-   scrivono la risposta, con tolleranza su accenti e piccoli errori. Punti anche al disegnatore. Minimo 3 giocatori.
+7. **Disegna e indovina**: **disegnano tutti, una volta a testa**, in ordine casuale. Chi disegna sceglie fra 3 parole
+   proposte; il tratto appare in TV in diretta; gli altri scrivono la risposta, con tolleranza su accenti e piccoli
+   errori. Minimo 3 giocatori. Vince chi ha più punti alla fine di tutti i disegni.
+   - Punti **[default]**: chi indovina ne prende da 100 a 50 in base alla velocità; chi disegna fino a 100, in
+     proporzione a quanti hanno indovinato (tutti = 100, metà = 50, nessuno = 0).
+   - Tempo per disegno **[default]**: 45 secondi fino a 5 giocatori, 35 da 6 a 7, 25 da 8 a 10; si passa subito al
+     prossimo se hanno indovinato tutti. Scelta della parola: massimo 8 secondi, poi automatica.
+   - Chi è disconnesso al suo turno di disegno viene saltato, senza bloccare gli altri.
 8. **Memoria**: sequenza di colori sempre più lunga; chi sbaglia è fuori.
 9. **Tiro alla fune**: due squadre tappano; con numeri dispari si normalizza sulla media della squadra.
 10. **Scuoti la bottiglia**: scuoti (o sfrega) fino a farla esplodere.
