@@ -113,8 +113,16 @@ async function drive(page, index, s, memory) {
     await shot(tv, 'tv-lobby');
     await shot(phones[0], 'phone-lobby-host');
     await shot(phones[1], 'phone-lobby');
-    if (args.mode === 'rounds') await tap(tv, `button[data-mode="rounds"][data-target="${args.target || 10}"]`);
-    else await tap(tv, `button[data-mode="trophies"][data-target="${args.target || 1}"]`);
+    await tap(phones[0], 'button:has-text("Impostazioni")');
+    await shot(phones[0], 'phone-settings');
+    await phones[0].locator('.settings').evaluate(el => { el.scrollTop = el.scrollHeight; });
+    await shot(phones[0], 'phone-settings-bottom');
+    await tap(phones[0], '.sheet button:has-text("Fatto")');
+    await tap(tv, 'button:has-text("Impostazioni")');
+    await shot(tv, 'tv-settings');
+    const mode = args.mode || 'trophies';
+    await tap(tv, `button[data-mode="${mode}"][data-target="${args.target || (mode === 'rounds' ? 10 : 1)}"]`);
+    await tap(tv, 'button:has-text("Fatto")');
     await tap(tv, 'button:has-text("Attiva audio")');
     await tap(tv, 'button:has-text("Inizia!")');
 

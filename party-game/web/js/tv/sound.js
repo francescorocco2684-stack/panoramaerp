@@ -7,7 +7,9 @@ export function unlock() {
   } catch { /* niente audio */ }
   return ctx?.state === 'running';
 }
-export const ready = () => ctx?.state === 'running';
+let enabled = true;
+export const setEnabled = on => { enabled = on; };
+export const ready = () => enabled && ctx?.state === 'running';
 
 function tone(freq, dur, { type = 'square', vol = .06, at = 0, to = null } = {}) {
   if (!ready()) return;

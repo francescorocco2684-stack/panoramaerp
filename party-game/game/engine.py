@@ -31,12 +31,16 @@ class PlayerState:
 
 
 class Game:
-    def __init__(self, pids, mode="rounds", target=config.DEFAULT_ROUNDS, board=None, rng=None):
+    def __init__(self, pids, mode="rounds", target=config.DEFAULT_ROUNDS, board=None, rng=None,
+                 max_hp=config.MAX_HP, start_coins=config.START_COINS,
+                 chest_cost=config.TROPHY_COST, items=None):
+        self.max_hp, self.chest_cost = max_hp, chest_cost
+        self.items = frozenset(ITEMS if items is None else items)     # oggetti che possono uscire
         self.rng = rng or random.Random()
         self.board = board or Board.load()
         self.mode, self.target = mode, target
         self.order = list(pids)
-        self.players = {pid: PlayerState(pid, pos=self.board.start) for pid in self.order}
+        self.players = {pid: PlayerState(pid, hp=max_hp, coins=start_coins, pos=self.board.start) for pid in self.order}
         self.events = []
         self.traps = set()
         self.winners = []
@@ -115,13 +119,13 @@ class Game:
             return False
         lost = player.coins // 2
         player.coins -= lost
-        player.hp = config.MAX_HP
+        player.hp = self.max_hp
         player.pos = self.board.start
         self.emit("death", pid=player.id, lost=lost, to=player.pos)
         return True
 
     def heal(self, player, amount):
-        gained = min(amount, config.MAX_HP - player.hp)
+        gained = min(amount, self.max_hp - player.hp)
         player.hp += gained
         self.emit("heal", pid=player.id, amount=gained)
 
@@ -287,7 +291,7 @@ class Game:
                     self.steps_left = 0
                     return self._end_turn()
             if square == self.chest and (config.CHEST_ON_PASS or last) \
-                    and player.coins >= config.TROPHY_COST:
+                    and player.coins >= self.chest_cost:
                 self._flush_path(player)
                 self._open_chest(player)
                 if self.phase == "over":
@@ -316,7 +320,9 @@ class Game:
                 self.emit("duel_choice", pid=player.id)
 
     def _find_item(self, player):
-        weights = config.ITEM_WEIGHTS_SQUARE
+        weights = {i: w for i, w in config.ITEM_WEIGHTS_SQUARE.items() if i in self.items}
+        if not weights:
+            return
         item = self.rng.choices(list(weights), weights=list(weights.values()))[0]
         player.inventory.append(item)
         self.emit("found", pid=player.id)
@@ -365,7 +371,7 @@ class Game:
 
     # --------------------------------------------------------------- forziere
     def _open_chest(self, player):
-        player.coins -= config.TROPHY_COST
+        player.coins -= self.chest_cost
         player.trophies += 1
         self.emit("trophy", pid=player.id, square=player.pos)
         if self.mode == "trophies" and player.trophies >= self.target:
@@ -393,9 +399,10 @@ class Game:
         for pid, rank in placements([g for g in ranked if g], len(self.players)):
             player = self.players[pid]
             coins = config.PRIZE_COINS[rank - 1]
-            item = draw_item(self.rng, rank, places)
+            item = draw_item(self.rng, rank, places, self.items)
             player.coins += coins
-            player.inventory.append(item)
+            if item:
+                player.inventory.append(item)
             if len(player.inventory) > config.INVENTORY_MAX:
                 self.pending_discard.append(pid)
             prizes.append({"pid": pid, "rank": rank, "coins": coins, "item": item})

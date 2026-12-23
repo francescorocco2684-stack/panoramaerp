@@ -125,7 +125,7 @@ export default function game(root, api) {
         turn.choices.map(square => h('button', { class: 'primary', 'data-square': square, onclick: () => act({ a: 'choose', square }) }, arrow(from, square)))),
         h('p', { class: 'muted' }, 'Sulla TV le due strade lampeggiano.')));
     } else if (mine && turn.step === 'duel') {
-      body.append(h('h1', null, '⚔️ Chi sfidi?'), h('p', null, 'Il vincitore ruba 5 monete.'), playerButtons(state, data, turn.choices, target => act({ a: 'duel', target })));
+      body.append(h('h1', null, '⚔️ Chi sfidi?'), h('p', null, 'Il vincitore ruba 5 monete allo sconfitto.'), playerButtons(state, data, turn.choices, target => act({ a: 'duel', target })));
     } else {
       body.append(h('div', { class: 'grow' }, current && avatar(current.animal, current.color, 90),
         h('h2', null, current ? (mine ? 'Il tuo turno' : `Turno di ${current.name}`) : 'Un attimo…')), ...inventory(false));

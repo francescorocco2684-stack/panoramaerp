@@ -39,6 +39,7 @@ class Minigame:
     summary = ""          # una frase per il telefono
     rules = ()            # righe mostrate in TV
     min_players = 2
+    motion = False        # si inclina o si scuote il telefono
 
     def __init__(self, pids, rng):
         self.pids = list(pids)

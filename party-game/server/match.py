@@ -9,6 +9,7 @@ from game.items import ITEMS
 from minigames import Bag
 from minigames.base import ms
 from minigames.duel import Duel
+from server.settings import active_minigames
 
 # pause (in secondi) che il server concede alle animazioni della TV
 NOTABLE = {"item", "trap", "trophy", "death", "bomb", "teleport", "event", "frozen",
@@ -17,11 +18,14 @@ DICE_TIME = 1.3
 
 
 class Match:
-    def __init__(self, room, mode, target):
+    def __init__(self, room, settings):
         self.room = room
         self.rng = room.rng
-        self.game = Game(list(room.players), mode, target, rng=room.rng)
-        self.bag = Bag(room.rng, room.minigame_order)
+        self.settings = settings
+        self.game = Game(list(room.players), settings["mode"], settings["target"], rng=room.rng,
+                         max_hp=settings["maxHp"], start_coins=settings["startCoins"],
+                         chest_cost=settings["chestCost"], items=settings["items"])
+        self.bag = Bag(room.rng, room.minigame_order, active_minigames(settings))
         self.phase = "turn"         # turn | prelobby | minigame | results | end
         self.busy_until = 0.0
         self.deadline = 0.0
@@ -54,7 +58,8 @@ class Match:
     def send_static(self, conn):
         if conn.role:
             conn.send({"t": "static", "board": self.game.board.to_dict(), "items": ITEMS,
-                       "maxHp": config.MAX_HP, "stepTime": config.STEP_TIME,
+                       "maxHp": self.game.max_hp, "sound": self.settings["sound"],
+                       "stepTime": config.STEP_TIME,
                        "dieTime": DICE_TIME})
 
     def _send_events(self, events):
@@ -92,9 +97,9 @@ class Match:
 
     def _arm(self):
         game = self.game
-        timeout = config.TURN_TIMEOUT
+        timeout = self.settings["turnTimeout"]
         if game.step == "choice":
-            timeout = config.CHOICE_TIMEOUT
+            timeout = min(timeout, config.CHOICE_TIMEOUT)
         elif game.step == "discard":
             timeout = config.DISCARD_TIMEOUT
         if game.phase == "turn" and not self.connected(game.current):
@@ -332,7 +337,7 @@ class Match:
         busy = now < self.busy_until
         view = {"phase": self.phase, "players": players, "round": game.round,
                 "mode": game.mode, "target": game.target, "chest": game.chest,
-                "traps": sorted(game.traps)}
+                "traps": sorted(game.traps), "chestCost": game.chest_cost}
         mine = game.players.get(conn.pid) if conn.role == "phone" else None
         if mine:
             view["me"] = {"inventory": mine.inventory,

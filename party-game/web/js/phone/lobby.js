@@ -1,5 +1,6 @@
 import { h, clear, fill, keyed } from '../dom.js';
 import { avatar, ANIMAL_NAMES } from '../animals.js';
+import { settingsPanel, summary } from '../settings.js';
 
 export default function lobby(root, api) {
   let state, animal = null, color = null, editing = false;
@@ -12,6 +13,7 @@ export default function lobby(root, api) {
     h('h2', null, 'Animaletto'), animals, h('h2', null, 'Colore'), colors, error, join);
   const waiting = h('div', { class: 'screen scroll' });
   root.append(form, waiting);
+  const panel = settingsPanel(api.send);
 
   function submit() {
     error.textContent = '';
@@ -36,22 +38,17 @@ export default function lobby(root, api) {
 
   function drawWaiting() {
     const me = state.players.find(p => p.id === state.you);
-    const { mode, target } = state.settings;
+    const lines = h('div', { class: 'card' }, summary(state.settings, state.catalog).map(l => h('p', null, l)));
     const settings = state.host ? [
-      h('h2', null, 'Modalità (sei tu l\'host)'),
-      ...[['rounds', 'Round'], ['trophies', 'Trofei']].map(([m, label]) => h('div', { class: 'row' },
-        h('b', null, m === 'rounds' ? 'A turni' : 'A trofei'),
-        ...state.choices[m].map(v => h('button', {
-          class: 'small' + (mode === m && target === v ? ' primary' : ''), 'aria-label': `${v} ${label}`,
-          onclick: () => api.send({ t: 'settings', mode: m, target: v }),
-        }, v)))),
+      lines,
+      h('div', { class: 'footer' },
+      h('button', { class: 'secondary big', onclick: () => { panel.update(state); document.body.append(panel.el); } }, '⚙️ Impostazioni'),
       h('button', { class: 'good big', disabled: !state.canStart, onclick: () => api.send({ t: 'start' }) },
-        state.canStart ? 'Inizia la partita' : 'Servono 2 giocatori'),
-    ] : [h('p', null, mode === 'rounds' ? `Partita di ${target} round.` : `Vince chi arriva a ${target} trofei.`),
-      h('p', { class: 'muted' }, 'In attesa che l\'host avvii la partita…')];
+        state.canStart ? 'Inizia la partita' : 'Servono 2 giocatori')),
+    ] : [lines, h('p', { class: 'muted' }, 'In attesa che l\'host avvii la partita…')];
 
     fill(waiting, 
-      h('div', { class: 'grow', style: 'flex:none' }, avatar(me.animal, me.color, 110), h('h1', null, me.name)),
+      h('div', { class: 'grow', style: 'flex:none' }, avatar(me.animal, me.color, 72), h('h1', null, me.name)),
       h('button', { class: 'small', onclick: () => { editing = true; name.value = me.name; animal = me.animal; color = me.color; update(state); } }, 'Cambia'),
       h('div', { class: 'list card' }, state.players.map(p => h('div', { class: 'person' + (p.connected ? '' : ' off') },
         avatar(p.animal, p.color, 34), h('span', { class: 'name' }, p.name),
@@ -66,9 +63,10 @@ export default function lobby(root, api) {
     form.classList.toggle('hidden', joined);
     waiting.classList.toggle('hidden', !joined);
     join.textContent = s.you !== null ? 'Salva' : 'Entra in partita';
+    if (panel.open) s.host ? panel.update(s) : panel.close();
     if (joined) changed([s.players, s.settings, s.host, s.you], drawWaiting);
     else changed([s.players, s.you, 'form'], drawChoices);
   }
 
-  return { update, error: m => { error.textContent = m; if (state.you !== null) api.toast(m); }, destroy() {} };
+  return { update, error: m => { error.textContent = m; if (state.you !== null) api.toast(m); }, destroy() { panel.close(); } };
 }

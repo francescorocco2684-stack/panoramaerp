@@ -35,6 +35,12 @@ def item_weights(rank, places):
     return weights
 
 
-def draw_item(rng, rank, places):
-    weights = item_weights(rank, places)
+def draw_item(rng, rank, places, enabled=None):
+    """Un oggetto fra quelli attivi, o None se non ce ne sono."""
+    weights = {i: w for i, w in item_weights(rank, places).items()
+               if enabled is None or i in enabled}
+    if rank == 1 and not any(weights.values()):
+        weights = {i: 1 for i in weights if i != "tornado"}
+    if not any(weights.values()):
+        return None
     return rng.choices(list(weights), weights=list(weights.values()))[0]

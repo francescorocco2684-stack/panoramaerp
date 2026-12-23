@@ -23,6 +23,11 @@ ROUND_CHOICES = (10, 15, 20)
 TROPHY_CHOICES = (1, 2, 3, 4, 5)
 DEFAULT_ROUNDS = 10
 DEFAULT_TROPHIES = 3
+# scelte offerte nella schermata delle impostazioni (il predefinito è il valore più sotto)
+HP_CHOICES = (20, 30, 40, 50)
+START_COIN_CHOICES = (0, 5, 10, 15, 20)
+CHEST_COST_CHOICES = (10, 15, 20, 25, 30)
+TURN_TIMEOUT_CHOICES = (15, 30, 45, 60)
 ITEM_BEFORE_DICE = True      # l'oggetto si usa prima del dado
 CHEST_ON_PASS = True         # il forziere si apre anche solo passandoci
 TRAP_ON_PASS = True          # la trappola scatta anche passandoci

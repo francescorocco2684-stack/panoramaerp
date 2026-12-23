@@ -3,7 +3,7 @@ import { h, clear } from '../dom.js';
 import lobby from './lobby.js';
 import board from './board.js';
 import { prelobby, play, results, end } from './flow.js';
-import { unlock } from './sound.js';
+import { unlock, setEnabled } from './sound.js';
 
 const stage = document.getElementById('stage');
 function fit() {
@@ -51,7 +51,7 @@ const net = connect({
   role: 'tv',
   onState: s => { window.partyState = s; show(s); },
   onMessage: msg => {
-    if (msg.t === 'static') { data = msg; if (state) show(state); }
+    if (msg.t === 'static') { data = msg; setEnabled(msg.sound); if (state) show(state); }
     else if (msg.t === 'error') current?.error?.(msg.m);
     else if (msg.t === 'events') current?.events?.(msg.list);
     else current?.message?.(msg);

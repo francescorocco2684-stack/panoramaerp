@@ -19,3 +19,9 @@ button.danger { background: var(--bad); color: #fff; }
 .avatar { display: inline-block; vertical-align: middle; flex: none; }
 .muted { color: var(--muted); }
 .hidden { display: none !important; }
+/* impostazioni */
+.settings { overflow-y: auto; display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; padding: 4px 4px 10px; touch-action: pan-y; overscroll-behavior: contain; }
+.settings h1 { font-size: 1.4em; text-align: center; }
+.settings h2 { font-size: 1.05em; margin-bottom: 6px; }
+.settings .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
+.settings button { font-size: .95em; }

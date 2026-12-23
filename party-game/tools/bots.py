@@ -167,7 +167,7 @@ async def play_game(bots, host, mode, target, timeout):
         await asyncio.sleep(0.05)
     else:
         raise RuntimeError("la lobby non si è riempita")
-    await host.send({"t": "settings", "mode": mode, "target": target})
+    await host.send({"t": "settings", "set": {"mode": mode, "target": target}})
     await host.send({"t": "start"})
     tv = bots[-1]
     started = changed = time.monotonic()

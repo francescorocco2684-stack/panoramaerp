@@ -10,6 +10,7 @@ import unicodedata
 
 import config
 from game.players import ANIMALS, COLORS
+from server import settings as match_settings
 from server.match import Match
 
 
@@ -61,7 +62,7 @@ class Room:
         self.conns = []
         self.players = {}           # pid -> Player, in ordine di ingresso
         self.next_pid = 1
-        self.settings = {"mode": "rounds", "target": config.DEFAULT_ROUNDS}
+        self.settings = match_settings.defaults()
         self.match = None
 
     # ------------------------------------------------------------ connessioni
@@ -183,19 +184,18 @@ class Room:
         self._attach(conn, player)
 
     def _set_settings(self, conn, msg):
-        if self.match or not self.is_host(conn):
-            return
-        mode, target = msg.get("mode"), msg.get("target")
-        choices = {"rounds": config.ROUND_CHOICES, "trophies": config.TROPHY_CHOICES}
-        if mode in choices and type(target) is int and target in choices[mode]:
-            self.settings = {"mode": mode, "target": target}
+        if not self.match and self.is_host(conn):
+            self.settings = match_settings.apply(self.settings, msg.get("set"))
 
     def _start(self, conn, msg):
         if self.match or not self.is_host(conn):
             return
         if len(self.players) < config.MIN_PLAYERS:
             return conn.send({"t": "error", "m": "Servono almeno 2 giocatori."})
-        self.match = Match(self, self.settings["mode"], self.settings["target"])
+        if not match_settings.playable(self.settings, len(self.players)):
+            return conn.send({"t": "error",
+                              "m": "Nessuno dei minigiochi attivi va bene in così pochi."})
+        self.match = Match(self, dict(self.settings))
 
     def _host_action(self, conn, msg):
         if not self.is_host(conn):
@@ -250,9 +250,7 @@ class Room:
             view.update(self.match.view(conn))
         else:
             view.update(phase="lobby", players=self.public_players(),
-                        settings=self.settings,
-                        choices={"rounds": config.ROUND_CHOICES,
-                                 "trophies": config.TROPHY_CHOICES},
+                        settings=self.settings, catalog=match_settings.catalog(),
                         animals=ANIMALS, colors=COLORS,
                         canStart=len(self.players) >= config.MIN_PLAYERS)
         return view
