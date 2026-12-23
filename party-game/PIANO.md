@@ -59,8 +59,22 @@ Le voci marcate **[default]** sono scelte di progetto non ancora confermate: van
 - **Trofeo**: il forziere sta su una casella. Chi lo raggiunge, anche solo passandoci **[default]**, con almeno 20 monete
   le paga, lo apre e prende il trofeo. Ne compare subito un altro in una casella casuale, non vicina alla precedente.
   Senza monete sufficienti non succede nulla. I trofei non si comprano altrove. **Non esiste alcun negozio.**
-- **Tabellone [default]**: grafo orientato di circa 40 caselle con 2-3 bivi, sempre percorribile. Caselle: neutra,
-  monete (+3), danno (-5 HP), cura (+5 HP), evento casuale leggero. Dado da 1 a 6.
+- **Tabellone**: si parte da 50 caselle, da allargare dopo le prove. La mappa sta in un file dati separato dal motore,
+  così ingrandirla o aggiungerne altre non richiede modifiche al codice; la vista TV si adatta alla dimensione.
+  Grafo orientato con bivi e scorciatoie, sempre percorribile; più caselle danno sulle scorciatoie. Dado da 1 a 6.
+- **Caselle [default]**, a tabellone da 50:
+
+| Casella | Quante | Effetto |
+|---|---|---|
+| Vuota | 25 | Nulla (è la maggioranza) |
+| Monete | 10 | +3 monete |
+| Danno | 5 | -5 HP |
+| Oggetto | 4 | Un oggetto casuale, di solito comune |
+| Cura | 2 | +10 HP, fino al massimo |
+| Evento | 2 | Evento casuale buono o cattivo (es. pioggia di monete, fulmine) |
+| Duello | 2 | Sfida veloce uno contro uno con un giocatore scelto; chi vince ruba 5 monete |
+
+- Gli HP si mostrano sempre come numero attuale/massimo (es. 25/30), non con cuori o barre.
 
 ### Premi dei minigiochi
 
