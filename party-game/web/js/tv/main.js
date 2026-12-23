@@ -6,8 +6,12 @@ import { prelobby, play, results, end } from './flow.js';
 import { unlock, setEnabled } from './sound.js';
 
 const stage = document.getElementById('stage');
+const size = { w: 1920, h: 1080 };
+// Lo spazio di disegno è almeno 1920x1080 e si allunga fino a riempire la finestra.
 function fit() {
   const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  size.w = Math.ceil(innerWidth / k); size.h = Math.ceil(innerHeight / k);
+  stage.style.width = size.w + 'px'; stage.style.height = size.h + 'px';
   stage.style.transform = `scale(${k}) translate(-50%, -50%)`;
 }
 addEventListener('resize', fit);
@@ -21,7 +25,7 @@ stage.append(view, hostbar, sound);
 
 let current = null, currentKey = null, data = null, state = null, barKey = '';
 const screens = { lobby, turn: board, prelobby, minigame: play, results, end };
-const api = { send: m => net.send(m), now: () => net.now(), speed: () => net.speed(), data: () => data };
+const api = { send: m => net.send(m), now: () => net.now(), speed: () => net.speed(), data: () => data, size };
 
 function show(s) {
   state = s;

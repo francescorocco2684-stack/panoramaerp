@@ -4,14 +4,15 @@ import { avatar, drawAnimal } from '../animals.js';
 import { drawBoard, drawChest, drawTrap, fitBoard } from '../board.js';
 import { sfx } from './sound.js';
 
-const W = 1452, H = 1080;
+const SIDE = 468;       // pannello dei giocatori, margini compresi
 
 export default function boardScreen(root, api) {
   let state = null, data = null, view = null, raf = 0, step = null, last = 0;
   const queue = [], floats = [], disp = new Map();
   let die = null, chestShown = null;
-  const background = h('canvas', { width: W, height: H });
-  const canvas = h('canvas', { width: W, height: H, style: 'position:absolute;left:0;top:0' });
+  let W = 0, H = 0;
+  const background = h('canvas');
+  const canvas = h('canvas', { style: 'position:absolute;left:0;top:0' });
   const c = canvas.getContext('2d');
   const side = h('div', { class: 'side' }), banner = h('div', { class: 'banner' }), log = h('div', { class: 'log' });
   const duelBox = h('div', { class: 'layer center dim hidden' });
@@ -20,8 +21,13 @@ export default function boardScreen(root, api) {
 
   function prepare() {
     data = api.data();
-    if (!data || view) return;
-    view = fitBoard(data.board, 16, 108, W - 32, H - 120);
+    if (data && !view) layout();
+  }
+
+  function layout() {
+    W = api.size.w - SIDE; H = api.size.h;
+    for (const el of [background, canvas]) { el.width = W; el.height = H; }
+    view = fitBoard(data.board, 16, 108, W - 32, H - 120, 1.7);
     const b = background.getContext('2d');
     for (let i = 0; i < 260; i++) {            // prato con fiori, sempre uguali
       const x = (i * 397) % W, y = (i * 211 + i * i * 7) % H;
@@ -29,7 +35,10 @@ export default function boardScreen(root, api) {
       b.beginPath(); b.arc(x, y, i % 7 === 0 || i % 9 === 0 ? 5 : 9, 0, 7); b.fill();
     }
     drawBoard(b, data.board, view);
+    for (const d of disp.values()) if (d.square >= 0) [d.x, d.y] = at(d.square);
   }
+  const resized = () => { if (view) layout(); };
+  addEventListener('resize', resized);
 
   const player = id => state.players.find(p => p.id === id);
   const name = id => player(id)?.name || '?';
@@ -258,6 +267,6 @@ export default function boardScreen(root, api) {
       duelView();
     },
     events: list => { if (view) queue.push(...list.filter(e => e.k !== 'private')); },
-    destroy() { cancelAnimationFrame(raf); },
+    destroy() { cancelAnimationFrame(raf); removeEventListener('resize', resized); },
   };
 }

@@ -31,7 +31,7 @@ h2 { font-size: 52px; }
 .prow .info { flex: 1; min-width: 0; }
 .prow .name { font-size: 28px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prow .nums { display: flex; gap: 16px; font-size: 24px; font-weight: bold; white-space: nowrap; }
-.banner { position: absolute; left: 24px; width: 1404px; top: 20px; display: flex; justify-content: center; pointer-events: none; }
+.banner { position: absolute; left: 24px; right: 492px; top: 20px; display: flex; justify-content: center; pointer-events: none; }
 .banner div { background: var(--paper); border: 5px solid var(--ink); border-radius: 30px; font-size: 40px; font-weight: bold; padding: 10px 34px; display: flex; gap: 16px; align-items: center; }
 .log { position: absolute; left: 400px; bottom: 130px; width: 800px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 .log div { align-self: flex-start; background: rgba(43,34,51,.88); color: #fff; border-radius: 18px; padding: 8px 20px; font-size: 28px; font-weight: bold; animation: slide .3s ease-out; }

@@ -11,7 +11,7 @@ export const SQUARES = {
 const INK = '#2b2233';
 
 // Trasformazione che fa stare tutta la mappa nel rettangolo dato.
-export function fitBoard(board, x, y, w, h) {
+export function fitBoard(board, x, y, w, h, stretch = 1) {
   const xs = board.map(s => s.x), ys = board.map(s => s.y);
   let near = Infinity;
   for (const a of board) for (const b of board) if (a.id < b.id) near = Math.min(near, Math.hypot(a.x - b.x, a.y - b.y));
@@ -19,8 +19,10 @@ export function fitBoard(board, x, y, w, h) {
   const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
   const bw = Math.max(...xs) + pad - x0, bh = Math.max(...ys) + pad - y0;
   const k = Math.min(w / bw, h / bh);
-  const ox = x + (w - bw * k) / 2, oy = y + (h - bh * k) / 2;
-  const points = board.map(s => [ox + (s.x - x0) * k, oy + (s.y - y0) * k]);
+  // le distanze si allungano fino a riempire lo spazio; le caselle restano tonde
+  const kx = Math.min(w / bw, k * stretch), ky = Math.min(h / bh, k * stretch);
+  const ox = x + (w - bw * kx) / 2, oy = y + (h - bh * ky) / 2;
+  const points = board.map(s => [ox + (s.x - x0) * kx, oy + (s.y - y0) * ky]);
   return { points, r: near * k * .39 };
 }
 
