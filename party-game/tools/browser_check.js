@@ -11,7 +11,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => (
 const out = args.out || path.join(__dirname, '..', 'screenshots');
 const speed = +(args.speed || 3), count = +(args.phones || 3);
 const port = +(args.port || 8771);
-const NAMES = ['Marta', 'Luca', 'Giulia', 'Francesco', 'Anna', 'Pietro', 'Sofia', 'Marco', 'Elisa', 'Davide'];
+const NAMES = ['Marta', 'Luca', 'Giulia', 'Chiara', 'Anna', 'Pietro', 'Sofia', 'Marco', 'Elisa', 'Davide'];
 fs.mkdirSync(out, { recursive: true });
 
 const problems = [];
