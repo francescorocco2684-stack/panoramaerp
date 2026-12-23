@@ -134,7 +134,7 @@ solo Disegna e Bugiardo). Tutti danno una classifica individuale; nei giochi a s
    La TV mostra i progressi di tutti. Il labirinto cambia a ogni partita del minigioco.
 4. **Quiz lampo**: risposta multipla, conta correttezza e velocità. Almeno 100 domande in italiano, verificate.
 5. **Porte trappola**: scelta segreta di una porta, alcune nascondono trappole, vince l'ultimo rimasto.
-6. **Patata bollente**: chi ha la bomba supera una piccola prova (3 bersagli o una sommetta), poi tocca il nome a cui
+6. **Patata bollente**: chi ha la bomba tocca 3 bersagli che compaiono in punti casuali (niente calcoli), poi tocca il nome a cui
    passarla. Chi la tiene all'esplosione è eliminato; si continua fino a un vincitore.
    - Timer segreto e casuale, **mai sotto i 10 secondi**, a ogni nuova bomba (non solo la prima): così chi la riceve
      per primo ha il tempo di passarla. Massimo 20 secondi **[default]**.
