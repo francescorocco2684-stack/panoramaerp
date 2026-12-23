@@ -1,4 +1,4 @@
-import { h, clear, keyed } from '../dom.js';
+import { h, clear, fill, keyed } from '../dom.js';
 import { avatar } from '../animals.js';
 
 export default function lobby(root, api) {
@@ -18,7 +18,7 @@ export default function lobby(root, api) {
       avatar(p.animal, p.color, 76), h('span', null, p.name), p.id === s.hostPid ? h('span', null, '👑') : null,
       s.host ? h('button', { onclick: () => api.send({ t: 'host', a: 'remove', pid: p.id }) }, '✕') : null));
     while (list.length < 10) list.push(h('div', { class: 'seat empty' }, 'libero'));
-    clear(seats).append(...list);
+    fill(seats, ...list);
     const { mode, target } = s.settings;
     clear(controls);
     if (!s.host) return controls.append('La partita si avvia dal PC o dal primo telefono entrato.');

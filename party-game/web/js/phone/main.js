@@ -1,18 +1,21 @@
 import { connect } from '../net.js';
 import { h, clear } from '../dom.js';
 import lobby from './lobby.js';
+import game from './game.js';
+import { prelobby, play, results, end } from './flow.js';
 
 const app = document.getElementById('app');
 const status = h('div', { class: 'status hidden' }, 'Connessione persa, riprovo…');
 document.body.append(status);
 
-let current = null, currentKey = null, toastEl = null;
-const screens = { lobby };
+let current = null, currentKey = null, toastEl = null, data = null, last = null;
+const screens = { lobby, turn: game, prelobby, minigame: play, results, end };
 
 const api = {
   send: msg => net.send(msg),
   now: () => net.now(),
   speed: () => net.speed(),
+  data: () => data,
   toast(text, ms = 2600) {
     toastEl?.remove();
     toastEl = h('div', { class: 'toast' }, text);
@@ -23,12 +26,14 @@ const api = {
   vibrate: pattern => { try { navigator.vibrate?.(pattern); } catch { /* non disponibile */ } },
 };
 
-function show(key, factory, state) {
-  if (key !== currentKey) {
+function show(state) {
+  last = state;
+  if (state.phase !== 'lobby' && !data) return;     // aspetta la mappa
+  if (state.phase !== currentKey) {
     current?.destroy();
     clear(app);
-    currentKey = key;
-    current = factory(app, api);
+    currentKey = state.phase;
+    current = screens[state.phase](app, api);
   }
   current.update(state);
 }
@@ -36,18 +41,15 @@ function show(key, factory, state) {
 const net = connect({
   role: 'phone',
   onStatus: ok => status.classList.toggle('hidden', ok),
-  onState: state => show(state.phase, screens[state.phase] || waiting, state),
+  onState: s => { window.partyState = s; show(s); },
   onMessage: msg => {
-    if (msg.t === 'error') { current?.error ? current.error(msg.m) : api.toast(msg.m); }
+    if (msg.t === 'static') { data = msg; if (last) show(last); }
+    else if (msg.t === 'events') msg.list.filter(e => e.k === 'private').forEach(e => api.toast(e.text, 4000));
+    else if (msg.t === 'error') { current?.error ? current.error(msg.m) : api.toast(msg.m); }
     else if (msg.t === 'kicked') api.toast('Sei stato tolto dalla partita.');
     else current?.message?.(msg);
   },
 });
-
-function waiting(root) {
-  root.append(h('div', { class: 'screen' }, h('div', { class: 'grow' }, h('h2', null, 'Partita in corso…'))));
-  return { update() {}, destroy() {} };
-}
 
 // tiene acceso lo schermo dove possibile (richiede HTTPS)
 async function keepAwake() {

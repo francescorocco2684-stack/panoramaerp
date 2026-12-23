@@ -27,9 +27,10 @@ input, textarea { font: inherit; font-size: 20px; border: 3px solid var(--ink); 
 .person .name { flex: 1; font-weight: bold; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .person.off { opacity: .5; }
 .me { display: flex; align-items: center; gap: 10px; }
-.me .name { font-size: 20px; font-weight: bold; flex: 1; }
-.stats { display: flex; gap: 6px; font-weight: bold; font-size: 17px; white-space: nowrap; }
-.stat { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 3px 8px; }
+.me .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.me .name { font-size: 20px; font-weight: bold; white-space: nowrap; overflow: hidden; }
+.stats { display: flex; flex-wrap: wrap; gap: 4px; font-weight: bold; font-size: 16px; white-space: nowrap; }
+.stat { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 2px 6px; }
 .items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 92px; font-size: 13px; padding: 6px 2px; line-height: 1.15; }
 .item .ico { font-size: 34px; }
@@ -54,3 +55,6 @@ canvas.fit { display: block; margin: 0 auto; max-width: 100%; touch-action: none
 .opts button { font-size: 19px; min-height: 64px; line-height: 1.2; }
 .opts.two { grid-template-columns: 1fr 1fr; }
 .huge { font-size: 46px; font-weight: bold; text-align: center; }
+.person .stats { font-size: 15px; }
+.values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-height: 640px) { .big { min-height: 56px; font-size: 21px; } .item { min-height: 74px; } .item .ico { font-size: 26px; } .pad { min-height: 130px; } }

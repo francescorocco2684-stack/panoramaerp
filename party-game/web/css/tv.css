@@ -31,10 +31,10 @@ h2 { font-size: 52px; }
 .prow .nums { display: flex; gap: 16px; font-size: 24px; font-weight: bold; white-space: nowrap; }
 .banner { position: absolute; left: 24px; width: 1404px; top: 20px; display: flex; justify-content: center; pointer-events: none; }
 .banner div { background: var(--paper); border: 5px solid var(--ink); border-radius: 30px; font-size: 40px; font-weight: bold; padding: 10px 34px; display: flex; gap: 16px; align-items: center; }
-.log { position: absolute; left: 30px; bottom: 20px; width: 900px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.log { position: absolute; left: 400px; bottom: 130px; width: 800px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 .log div { align-self: flex-start; background: rgba(43,34,51,.88); color: #fff; border-radius: 18px; padding: 8px 20px; font-size: 28px; font-weight: bold; animation: slide .3s ease-out; }
 @keyframes slide { from { transform: translateX(-60px); opacity: 0; } }
-.hostbar { position: absolute; left: 1100px; bottom: 16px; display: flex; gap: 10px; opacity: .55; z-index: 30; }
+.hostbar { position: absolute; right: 24px; bottom: 12px; display: flex; gap: 10px; opacity: .55; z-index: 30; }
 .hostbar:hover { opacity: 1; }
 .hostbar button { font-size: 20px; padding: 6px 14px; }
 /* schermate a tutto campo */
@@ -63,4 +63,5 @@ h2 { font-size: 52px; }
 .answer { font-size: 40px; font-weight: bold; padding: 24px 34px; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 130px; }
 .answer.right { background: #9ce88f; }
 .answer.wrong { opacity: .5; }
-.soundbtn { position: absolute; left: 1400px; bottom: 16px; z-index: 40; font-size: 20px; }
+.soundbtn { position: absolute; right: 24px; bottom: 64px; z-index: 40; font-size: 20px; }
+.layer.center.dim { justify-content: center; }

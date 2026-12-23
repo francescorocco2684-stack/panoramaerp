@@ -9,10 +9,16 @@ export function h(tag, attrs, ...children) {
     else if (k === 'disabled') el.disabled = true;
     else el.setAttribute(k, v);
   }
-  el.append(...children.flat().filter(c => c !== null && c !== undefined && c !== false));
+  el.append(...children.flat(Infinity).filter(c => c !== null && c !== undefined && c !== false));
   return el;
 }
 export const clear = el => { el.textContent = ''; return el; };
+// svuota e riempie, ignorando i pezzi assenti
+export function fill(el, ...children) {
+  el.textContent = '';
+  el.append(...children.flat(Infinity).filter(c => c !== null && c !== undefined && c !== false && c !== ''));
+  return el;
+}
 export function set(el, text) { if (el.textContent !== String(text)) el.textContent = text; }
 // ridisegna solo se i dati sono cambiati
 export function keyed() {

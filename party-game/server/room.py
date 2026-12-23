@@ -149,8 +149,8 @@ class Room:
                     self._attach(conn, p)
                     break
         conn.last_view = None
-        if role == "tv" and self.match:
-            self.match.tv_joined(conn)
+        if self.match:
+            self.match.send_static(conn)
 
     def _join(self, conn, msg):
         """Ingresso in lobby, o modifica del proprio profilo."""

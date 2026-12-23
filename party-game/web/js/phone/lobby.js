@@ -1,4 +1,4 @@
-import { h, clear, keyed } from '../dom.js';
+import { h, clear, fill, keyed } from '../dom.js';
 import { avatar, ANIMAL_NAMES } from '../animals.js';
 
 export default function lobby(root, api) {
@@ -24,11 +24,11 @@ export default function lobby(root, api) {
     const usedA = new Set(taken.map(p => p.animal)), usedC = new Set(taken.map(p => p.color));
     if (!animal || usedA.has(animal)) animal = state.animals.find(a => !usedA.has(a));
     if (!color || usedC.has(color)) color = state.colors.find(c => !usedC.has(c));
-    clear(animals).append(...state.animals.map(a => h('button', {
+    fill(animals, ...state.animals.map(a => h('button', {
       class: 'pick' + (a === animal ? ' on' : ''), disabled: usedA.has(a), 'aria-label': ANIMAL_NAMES[a],
       onclick: () => { animal = a; drawChoices(); },
     }, avatar(a, null, 50))));
-    clear(colors).append(...state.colors.map((c, i) => h('button', {
+    fill(colors, ...state.colors.map((c, i) => h('button', {
       class: 'swatch' + (c === color ? ' on' : ''), style: `background:${c}`, disabled: usedC.has(c),
       'aria-label': 'Colore ' + (i + 1), onclick: () => { color = c; drawChoices(); },
     })));
@@ -50,7 +50,7 @@ export default function lobby(root, api) {
     ] : [h('p', null, mode === 'rounds' ? `Partita di ${target} round.` : `Vince chi arriva a ${target} trofei.`),
       h('p', { class: 'muted' }, 'In attesa che l\'host avvii la partita…')];
 
-    clear(waiting).append(
+    fill(waiting, 
       h('div', { class: 'grow', style: 'flex:none' }, avatar(me.animal, me.color, 110), h('h1', null, me.name)),
       h('button', { class: 'small', onclick: () => { editing = true; name.value = me.name; animal = me.animal; color = me.color; update(state); } }, 'Cambia'),
       h('div', { class: 'list card' }, state.players.map(p => h('div', { class: 'person' + (p.connected ? '' : ' off') },
