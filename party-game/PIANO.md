@@ -35,6 +35,14 @@ Le voci marcate **[default]** sono scelte di progetto non ancora confermate: van
   L'host (il PC, o il primo entrato dal telefono) sceglie la modalità e avvia:
   - a turni: 10, 15 o 20 round; vince chi ha più trofei, spareggio con le monete;
   - a trofei: vince chi arriva per primo al numero scelto (es. 3).
+- **Impostazioni partita**: prima di iniziare, l'host configura tutto da una schermata unica (dal PC o dal suo
+  telefono); la TV mostra un riepilogo a tutti. Valori predefiniti già pronti, così si può avviare subito.
+  - modalità e durata (round o trofei);
+  - minigiochi: elenco dei 13 con un interruttore ciascuno, più un interruttore rapido **"Escludi giochi di movimento"**
+    che toglie quelli in cui si inclina o si scuote il telefono (Pallina inclinabile, Scuoti la bottiglia). Ogni
+    minigioco dichiara nei metadati se usa il movimento. Deve restarne attivo almeno uno adatto al numero di giocatori;
+  - regole **[default]**: HP e monete iniziali, costo del forziere, tempo massimo per turno, oggetti attivi, suoni.
+  Il server valida ogni valore; a partita avviata le impostazioni sono bloccate. Si ricordano per la partita dopo.
 - **Turno**: due pulsanti grandi, "Usa oggetto" (massimo uno, prima del dado **[default]**) e "Lancia il dado".
   Agli incroci si sceglie la strada con le frecce. Timeout con azione automatica se il giocatore non risponde.
 - **Pre-lobby del minigioco**: la TV mostra titolo, regole e un'animazione d'esempio; il telefono un riassunto e il
@@ -121,7 +129,9 @@ solo Disegna e Bugiardo). Tutti danno una classifica individuale; nei giochi a s
 
 1. **Gara di tap**: tocchi veloci, il personaggio corre in TV. Limite anti-autoclick.
 2. **Riflessi**: premi quando il telefono diventa verde; chi anticipa è eliminato.
-3. **Pallina inclinabile**: labirinto con inclinazione o joystick; pallina visibile anche sul telefono.
+3. **Pallina inclinabile**: ognuno ha sul proprio telefono la sua copia dello stesso identico labirinto e la sua
+   pallina, senza interferenze fra giocatori; vince chi arriva prima all'uscita. Inclinazione o joystick a tocco.
+   La TV mostra i progressi di tutti. Il labirinto cambia a ogni partita del minigioco.
 4. **Quiz lampo**: risposta multipla, conta correttezza e velocità. Almeno 100 domande in italiano, verificate.
 5. **Porte trappola**: scelta segreta di una porta, alcune nascondono trappole, vince l'ultimo rimasto.
 6. **Patata bollente**: chi ha la bomba supera una piccola prova (3 bersagli o una sommetta), poi tocca il nome a cui
