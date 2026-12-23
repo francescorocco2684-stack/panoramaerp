@@ -33,7 +33,7 @@ class PlayerState:
 class Game:
     def __init__(self, pids, mode="rounds", target=config.DEFAULT_ROUNDS, board=None, rng=None):
         self.rng = rng or random.Random()
-        self.board = board or Board()
+        self.board = board or Board.load()
         self.mode, self.target = mode, target
         self.order = list(pids)
         self.players = {pid: PlayerState(pid, pos=self.board.start) for pid in self.order}
@@ -44,7 +44,7 @@ class Game:
         self.round = 1
         self.index = 0
         self.phase = "turn"         # turn | minigame | discard | over
-        self.step = "action"        # action | choice
+        self.step = "action"        # action | choice | duel | dueling | discard
         self.turn_id = 0            # cambia a ogni nuovo turno
         self._reset_turn()
         far = [s for s in range(len(self.board))
@@ -294,7 +294,8 @@ class Game:
                     return
         self._flush_path(player)
         self._land(player)
-        self._end_turn()
+        if self.step == "action":
+            self._end_turn()
 
     def _land(self, player):
         kind = self.board.types[player.pos]
@@ -306,24 +307,61 @@ class Game:
             self.heal(player, config.SQUARE_HEAL)
         elif kind == "event":
             self._random_event(player)
+        elif kind == "item":
+            self._find_item(player)
+        elif kind == "duel":
+            rivals = [p.id for p in self.players.values() if p is not player and not p.ghost]
+            if rivals:
+                self.step, self.choices = "duel", rivals
+                self.emit("duel_choice", pid=player.id)
+
+    def _find_item(self, player):
+        weights = config.ITEM_WEIGHTS_SQUARE
+        item = self.rng.choices(list(weights), weights=list(weights.values()))[0]
+        player.inventory.append(item)
+        self.emit("found", pid=player.id)
+        self.emit("private", to=player.id, text=f"Hai trovato: {ITEMS[item]['name']}")
+        if len(player.inventory) > config.INVENTORY_MAX:
+            self.step = "discard"
+            self.pending_discard = [player.id]
 
     def _random_event(self, player):
-        events = [e for e in config.SQUARE_EVENTS
-                  if e[0] != "item" or len(player.inventory) < config.INVENTORY_MAX]
+        events = config.SQUARE_EVENTS
         kind, value, _ = self.rng.choices(events, weights=[e[2] for e in events])[0]
         self.emit("event", pid=player.id, type=kind, value=value)
-        if kind == "coins":
+        if kind in ("rain", "hole"):
             self.add_coins(player, value)
-        elif kind == "hp":
-            self.heal(player, value) if value > 0 else self.damage(player, -value, "event")
-        elif kind == "item":
-            places = prize_places(len(self.players))
-            item = draw_item(self.rng, places, places)
-            player.inventory.append(item)
-            self.emit("private", to=player.id, text=f"Hai trovato: {ITEMS[item]['name']}")
-        elif kind == "all_coins":
+        elif kind == "lightning":
+            self.damage(player, -value, "event")
+        elif kind == "picnic":
+            self.heal(player, value)
+        elif kind == "party":
             for other in self.players.values():
                 self.add_coins(other, value)
+
+    # ----------------------------------------------------------------- duello
+    def choose_duel(self, pid, target):
+        self._require_turn(pid, "duel")
+        if type(target) is not int or target not in self.choices:
+            raise GameError("Scegli un avversario.")
+        self.step, self.choices = "dueling", [target]
+        self.emit("duel", pid=pid, target=target)
+
+    def resolve_duel(self, winner):
+        """Il vincitore ruba monete allo sconfitto; `winner` None = pari."""
+        if self.phase != "turn" or self.step != "dueling":
+            raise GameError("Non c'è un duello in corso.")
+        pair = [self.current, self.choices[0]]
+        if winner in pair:
+            loser = pair[1] if winner == pair[0] else pair[0]
+            stolen = min(config.DUEL_STEAL, self.players[loser].coins)
+            self.emit("duel_won", pid=winner, loser=loser, coins=stolen)
+            self.add_coins(self.players[loser], -stolen)
+            self.add_coins(self.players[winner], stolen)
+        else:
+            self.emit("duel_draw")
+        self.choices = []
+        self._end_turn()
 
     # --------------------------------------------------------------- forziere
     def _open_chest(self, player):
@@ -368,7 +406,8 @@ class Game:
         return prizes
 
     def discard(self, pid, index):
-        if self.phase != "discard" or pid not in self.pending_discard:
+        during_turn = self.phase == "turn" and self.step == "discard"
+        if not (during_turn or self.phase == "discard") or pid not in self.pending_discard:
             raise GameError("Non devi scartare niente.")
         inventory = self.players[pid].inventory
         if type(index) is not int or not 0 <= index < len(inventory):
@@ -376,7 +415,7 @@ class Game:
         inventory.pop(index)
         self.pending_discard.remove(pid)
         if not self.pending_discard:
-            self._next_round()
+            self._end_turn() if during_turn else self._next_round()
 
     def _next_round(self):
         if self.mode == "rounds" and self.round >= self.target:
@@ -401,14 +440,18 @@ class Game:
     # ------------------------------------------------ automatismi e rimozioni
     def auto(self):
         """Azione automatica per chi non risponde."""
-        if self.phase == "turn":
-            if self.step == "choice":
-                self.choose(self.current, self.rng.choice(self.choices))
-            else:
-                self.roll(self.current)
-        elif self.phase == "discard":
+        if self.phase == "discard" or (self.phase == "turn" and self.step == "discard"):
             for pid in list(self.pending_discard):
                 self.discard(pid, len(self.players[pid].inventory) - 1)
+        elif self.phase == "turn":
+            if self.step == "choice":
+                self.choose(self.current, self.rng.choice(self.choices))
+            elif self.step == "duel":
+                self.choose_duel(self.current, self.rng.choice(self.choices))
+            elif self.step == "dueling":
+                self.resolve_duel(None)
+            else:
+                self.roll(self.current)
 
     def remove_player(self, pid):
         if pid not in self.players or self.phase == "over":
@@ -420,10 +463,19 @@ class Game:
         if position < self.index:
             self.index -= 1
         if len(self.players) < config.MIN_PLAYERS:
+            self.pending_discard = []
             self._finish(list(self.players))
-        elif was_current:
+            return
+        if was_current:
+            self.pending_discard = []
             self._begin_turn()
-        elif pid in self.pending_discard:
+            return
+        if self.phase == "turn" and self.step in ("duel", "dueling") and pid in self.choices:
+            self.choices.remove(pid)
+            if not self.choices:
+                self.emit("duel_draw")
+                self._end_turn()
+        elif self.phase == "discard" and pid in self.pending_discard:
             self.pending_discard.remove(pid)
             if not self.pending_discard:
                 self._next_round()

@@ -27,12 +27,14 @@ ITEM_BEFORE_DICE = True      # l'oggetto si usa prima del dado
 CHEST_ON_PASS = True         # il forziere si apre anche solo passandoci
 TRAP_ON_PASS = True          # la trappola scatta anche passandoci
 CHEST_MIN_START_DIST = 8     # primo forziere lontano dalla partenza
-CHEST_MIN_DIST = 6           # il nuovo forziere dista almeno tanto dal precedente
+CHEST_MIN_DIST = 8           # il nuovo forziere dista almeno tanto dal precedente
 DIE_SIDES = 6
 
+MAP = "classic"              # file in maps/
 SQUARE_COINS = 3
 SQUARE_DAMAGE = 5
-SQUARE_HEAL = 5
+SQUARE_HEAL = 10
+DUEL_STEAL = 5
 
 TRAP_DAMAGE = 10
 MAGNET_COINS = 5
@@ -45,13 +47,19 @@ CURSE_TURNS = 2
 
 # Eventi delle caselle evento: (tipo, valore, peso)
 SQUARE_EVENTS = (
-    ("coins", 5, 3),
-    ("coins", -3, 2),
-    ("hp", 10, 2),
-    ("hp", -3, 2),
-    ("item", 1, 2),
-    ("all_coins", 2, 1),
+    ("rain", 8, 3),          # pioggia di monete
+    ("lightning", -8, 2),    # fulmine (HP)
+    ("party", 3, 2),         # monete a tutti
+    ("hole", -5, 2),         # tasche bucate (monete)
+    ("picnic", 8, 1),        # HP recuperati
 )
+
+# Pesi della casella Oggetto: di solito esce roba comune.
+ITEM_WEIGHTS_SQUARE = {
+    "potion": 10, "shield": 9, "rocket": 9, "double_die": 9, "trap": 9, "magnet": 8,
+    "rigged_die": 6, "ice": 6, "ghost": 6, "bomb": 4, "curse": 3, "thief": 3,
+    "swap": 1, "chest_teleport": 1, "tornado": 1,
+}
 
 # --- Premi -------------------------------------------------------------------
 PRIZE_COINS = (10, 7, 5, 3, 2)
@@ -81,6 +89,11 @@ READY_TIMEOUT = 90
 COUNTDOWN = 3
 RESULTS_TIME = 12
 DISCARD_TIMEOUT = 20
+
+# --- Duello (casella) --------------------------------------------------------
+DUEL_DELAY = (1.5, 4.0)
+DUEL_WINDOW = 2.5
+DUEL_REVEAL = 3.0
 
 # --- Minigiochi --------------------------------------------------------------
 MINIGAME_HARD_LIMIT = 200    # sicurezza: nessun minigioco dura di più

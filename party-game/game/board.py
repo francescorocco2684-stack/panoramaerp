@@ -1,46 +1,47 @@
-"""Tabellone: grafo orientato con un anello esterno e tre bivi interni.
+"""Tabellone: grafo orientato caricato da un file in maps/.
 
-Le coordinate sono in un riquadro 1420 x 1080 (la parte sinistra della TV).
+Per ingrandire la mappa o aggiungerne una basta un file JSON con le caselle
+(id progressivi da 0, coordinate, tipo, caselle successive).
 """
+import json
 from collections import deque
+from pathlib import Path
 
-_OUTER = (
-    [(110 + 150 * i, 140) for i in range(9)]             # 0-8   in alto, verso destra
-    + [(1310, 300 + 160 * i) for i in range(4)]          # 9-12  a destra, in giù
-    + [(1310 - 150 * i, 940) for i in range(9)]          # 13-21 in basso, verso sinistra
-    + [(110, 780 - 160 * i) for i in range(4)]           # 22-25 a sinistra, in su
-)
-_A = [(430, 300), (570, 390), (730, 375), (880, 325), (1025, 370), (1150, 470)]   # 26-31
-_B = [(990, 790), (860, 690), (710, 680), (560, 725), (420, 650), (270, 540)]     # 32-37
-_C = [(720, 525)]                                                                  # 38
+import config
 
-_POINTS = _OUTER + _A + _B + _C
-
-_EDGES = {i: [(i + 1) % 26] for i in range(26)}
-_EDGES[2].append(26)
-_EDGES.update({26: [27], 27: [28], 28: [29, 38], 29: [30], 30: [31], 31: [10]})
-_EDGES[15].append(32)
-_EDGES.update({32: [33], 33: [34], 34: [35], 35: [36], 36: [37], 37: [24], 38: [34]})
-
-_TYPES = {
-    "coins": (1, 4, 7, 11, 14, 19, 22, 27, 30, 33, 36, 38),
-    "damage": (5, 12, 18, 23, 29, 35),
-    "heal": (8, 16, 25, 31, 34),
-    "event": (3, 9, 13, 21, 28, 37),
-}
+MAPS = Path(__file__).resolve().parent.parent / "maps"
+TYPES = ("empty", "coins", "damage", "item", "heal", "event", "duel")
 
 
 class Board:
-    def __init__(self, points=_POINTS, edges=_EDGES, types=None, start=0):
-        types = types if types is not None else {s: t for t, ids in _TYPES.items() for s in ids}
+    def __init__(self, points, edges, types=None, start=0, name=""):
+        types = types or {}
+        self.name = name
         self.start = start
         self.points = list(points)
         self.next = {i: list(edges[i]) for i in range(len(points))}
         self.prev = {i: [] for i in range(len(points))}
         for src, dests in self.next.items():
+            if not dests:
+                raise ValueError(f"La casella {src} è un vicolo cieco.")
             for dst in dests:
                 self.prev[dst].append(src)
-        self.types = {i: types.get(i, "neutral") for i in range(len(points))}
+        dead = [i for i, sources in self.prev.items() if not sources]
+        if dead:
+            raise ValueError(f"Caselle irraggiungibili: {dead}")
+        self.types = {i: types.get(i, "empty") for i in range(len(points))}
+        unknown = set(self.types.values()) - set(TYPES)
+        if unknown:
+            raise ValueError(f"Tipi di casella sconosciuti: {unknown}")
+
+    @classmethod
+    def load(cls, name=None):
+        data = json.loads((MAPS / f"{name or config.MAP}.json").read_text(encoding="utf-8"))
+        squares = sorted(data["squares"], key=lambda s: s["id"])
+        if [s["id"] for s in squares] != list(range(len(squares))):
+            raise ValueError("Gli id delle caselle devono essere 0, 1, 2…")
+        return cls([(s["x"], s["y"]) for s in squares], {s["id"]: s["next"] for s in squares},
+                   {s["id"]: s["type"] for s in squares}, data.get("start", 0), data.get("name", ""))
 
     def __len__(self):
         return len(self.points)

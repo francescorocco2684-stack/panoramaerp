@@ -33,9 +33,9 @@ def kinds(game):
 
 # ----------------------------------------------------------------- tabellone
 def test_board_is_always_walkable():
-    board = Board()
-    assert 36 <= len(board) <= 44
-    assert 2 <= sum(len(v) > 1 for v in board.next.values()) <= 3
+    board = Board.load()
+    assert len(board) == 50
+    assert sum(len(v) > 1 for v in board.next.values()) >= 3
     assert all(board.next[i] and board.prev[i] for i in range(len(board)))
     # da ogni casella si può tornare alla partenza, in avanti e all'indietro
     for graph in (board.next, board.prev):
@@ -64,6 +64,8 @@ def test_random_full_games_on_real_board_never_crash():
                 game.award([[p] for p in pids])
             elif game.phase == "discard":
                 game.auto()
+            elif game.step == "dueling":
+                game.resolve_duel(rng.choice([None, game.current, game.choices[0]]))
             elif game.step == "action" and rng.random() < 0.7 and game.players[game.current].inventory:
                 pid = game.current
                 item = rng.choice(game.players[pid].inventory)
@@ -79,10 +81,20 @@ def test_random_full_games_on_real_board_never_crash():
             for p in game.players.values():
                 assert 0 < p.hp <= config.MAX_HP and p.coins >= 0
                 assert 0 <= p.pos < len(game.board)
-                assert len(p.inventory) <= config.INVENTORY_MAX + (p.id in game.pending_discard)
+                assert len(p.inventory) <= config.INVENTORY_MAX + (p.id in game.pending_discard), seed
             assert game.chest != game.board.start
         assert game.phase == "over", seed
         assert game.winners
+
+
+def test_square_counts_follow_the_plan():
+    board = Board.load()
+    counts = {t: list(board.types.values()).count(t) for t in set(board.types.values())}
+    assert counts == {"empty": 25, "coins": 10, "damage": 5, "item": 4,
+                      "heal": 2, "event": 2, "duel": 2}
+    ring = set(range(34))
+    short_damage = sum(board.types[s] == "damage" for s in range(34, 50))
+    assert short_damage > sum(board.types[s] == "damage" for s in ring)
 
 
 # --------------------------------------------------------------------- turni
@@ -119,16 +131,16 @@ def test_one_item_per_turn_and_must_own_it():
 
 
 def test_junction_choice():
-    game = make(board=Board())
+    game = make(board=Board.load())
     game.players[1].pos = 2
     give(game, 1, "rigged_die")
     game.use_item(1, "rigged_die", value=2)
     game.roll(1)
-    assert game.step == "choice" and sorted(game.choices) == [3, 26]
+    assert game.step == "choice" and sorted(game.choices) == [3, 34]
     with pytest.raises(GameError):
         game.choose(1, 7)
-    game.choose(1, 26)
-    assert game.players[1].pos == 27 and game.current == 2
+    game.choose(1, 34)
+    assert game.players[1].pos == 35 and game.current == 2
 
 
 def test_round_ends_with_minigame_then_next_round():
@@ -141,7 +153,7 @@ def test_round_ends_with_minigame_then_next_round():
 
 
 def test_square_effects():
-    for kind, attr, delta in (("coins", "coins", 3), ("damage", "hp", -5), ("heal", "hp", 5)):
+    for kind, attr, delta in (("coins", "coins", 3), ("damage", "hp", -5), ("heal", "hp", 10)):
         game = make(board=line(types={2: kind}))
         game.players[1].hp = 20
         before = getattr(game.players[1], attr)
@@ -151,17 +163,71 @@ def test_square_effects():
         assert getattr(game.players[1], attr) == before + delta
 
 
-def test_random_square_events_respect_limits():
+def land(game, value=1):
+    pid = game.current
+    give(game, pid, "rigged_die", *game.players[pid].inventory)
+    game.use_item(pid, "rigged_die", value=value)
+    game.roll(pid)
+
+
+def test_random_square_events():
     seen = set()
-    for seed in range(60):
+    for seed in range(80):
         game = make(board=line(types={1: "event"}), seed=seed)
-        give(game, 1, "rigged_die", "potion", "potion")
-        game.players[1].hp = 2
-        game.use_item(1, "rigged_die", value=1)
-        game.roll(1)
+        game.players[1].hp, game.players[1].coins = 2, 1
+        land(game)
         seen |= {e["type"] for e in game.events if e["k"] == "event"}
-        assert game.players[1].coins >= 0 and len(game.players[1].inventory) <= 3
-    assert seen == {"coins", "hp", "item", "all_coins"}
+        assert game.players[1].coins >= 0 and game.players[1].hp > 0
+    assert seen == {e[0] for e in config.SQUARE_EVENTS}
+
+
+def test_item_square_gives_an_item():
+    game = make(board=line(types={1: "item"}))
+    land(game)
+    assert len(game.players[1].inventory) == 1 and game.current == 2
+
+
+def test_item_square_with_full_inventory_waits_for_discard():
+    game = make(board=line(types={1: "item"}))
+    give(game, 1, "potion", "ice", "bomb")
+    game.players[1].inventory.append("rigged_die")
+    game.use_item(1, "rigged_die", value=1)
+    game.roll(1)
+    assert game.step == "discard" and game.current == 1
+    with pytest.raises(GameError):
+        game.roll(1)
+    game.discard(1, 0)
+    assert game.current == 2 and len(game.players[1].inventory) == 3
+
+
+def test_duel_square():
+    game = make(board=line(types={1: "duel"}))
+    game.players[3].ghost = True
+    land(game)
+    assert game.step == "duel" and game.choices == [2]
+    with pytest.raises(GameError):
+        game.choose_duel(1, 3)
+    game.choose_duel(1, 2)
+    game.players[2].coins = 3
+    game.resolve_duel(1)
+    assert game.players[1].coins == 13 and game.players[2].coins == 0 and game.current == 2
+
+
+def test_duel_lost_and_drawn():
+    for winner, coins in ((2, (5, 15)), (None, (10, 10))):
+        game = make(board=line(types={1: "duel"}))
+        land(game)
+        game.choose_duel(1, 2)
+        game.resolve_duel(winner)
+        assert (game.players[1].coins, game.players[2].coins) == coins
+
+
+def test_duel_with_removed_opponent_ends_turn():
+    game = make(board=line(types={1: "duel"}))
+    land(game)
+    game.choose_duel(1, 3)
+    game.remove_player(3)
+    assert game.current == 2 and game.step == "action"
 
 
 # ------------------------------------------------------------- HP e forziere
@@ -492,17 +558,17 @@ def test_curse_not_consumed_while_frozen():
 
 
 def test_curse_with_rocket_and_junction():
-    game = make(board=Board())
+    game = make(board=Board.load())
     p = game.players[1]
-    p.pos, p.curse = 12, 1
+    p.pos, p.curse = 10, 1
     give(game, 1, "rocket")
     game.use_item(1, "rocket")
-    game.roll(1)                       # indietro: 12, 11, 10 e poi bivio
-    assert game.step == "choice" and sorted(game.choices) == [9, 31]
-    game.choose(1, 31)
+    game.roll(1)                       # indietro: 10, 9, 8 e poi bivio
+    assert game.step == "choice" and sorted(game.choices) == [7, 43]
+    game.choose(1, 43)
     while game.step == "choice" and game.current == 1:
         game.auto()
-    assert game.current == 2 and p.curse == 0 and p.pos != 12
+    assert game.current == 2 and p.curse == 0 and p.pos != 10
 
 
 def test_backwards_past_chest_opens_it():
