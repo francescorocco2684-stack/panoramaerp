@@ -1,6 +1,9 @@
 import { h, set, fill, keyed } from '../dom.js';
 import { drawAnimal, label, box, finger, DEMO } from './kit.js';
 import { avatar } from '../animals.js';
+import * as targets from './challenge_targets.js';
+
+const CHALLENGES = { targets };
 
 function circle(c, players, ids, out, holder, blown, cx, cy, r, size, t) {
   ids.forEach((id, i) => {
@@ -46,13 +49,11 @@ export default {
     const head = h('h2'), body = h('div', { class: 'grow' });
     root.append(head, body);
     const changed = keyed();
-    let hits = 0;
     return {
       update(d, { players, you }) {
         const mine = d.holder === you;
         changed([d.holder, d.serial, d.passed, d.isOut, d.alive, d.blasts], () => {
           root.style.background = mine ? '#ff9b9b' : '';
-          hits = d.hits || 0;
           if (d.isOut) { set(head, 'La bomba ti è scoppiata in mano!'); return fill(body, h('div', { class: 'huge' }, '💥')); }
           if (!mine) {
             const p = players.get(d.holder);
@@ -67,25 +68,9 @@ export default {
               return p && h('button', { class: 'person', style: 'min-height:56px', onclick: () => api.send({ a: 'pass', to: id, s: d.serial }) }, avatar(p.animal, p.color, 36), h('span', { class: 'name' }, p.name));
             })));
           }
-          set(head, '💣 Colpisci i 3 bersagli!');
-          const area = h('div', { style: 'position:relative;width:100%;height:100%;min-height:300px;touch-action:none' });
-          const serial = d.serial;
-          const target = i => {
-            const [x, y] = d.spots[i];
-            area.append(h('button', {
-              class: 'primary target', style: `position:absolute;left:calc(${x}% - 42px);top:calc(${y}% - 42px);width:84px;height:84px;border-radius:50%;font-size:32px;padding:0`,
-              onpointerdown: e => {
-                e.preventDefault();
-                e.currentTarget.remove();
-                api.send({ a: 'hit', i, s: serial });
-                hits = i + 1;
-                // il prossimo compare dopo un attimo, in un altro punto
-                if (hits < 3) setTimeout(() => { if (area.isConnected) target(hits); }, 450);
-              },
-            }, i + 1));
-          };
-          if (hits < 3) target(hits);
-          fill(body, area);
+          const challenge = CHALLENGES[d.challenge.kind], serial = d.serial;
+          set(head, `💣 ${challenge.title}`);
+          challenge.render(body, d.challenge, msg => api.send({ ...msg, s: serial }));
           // la miccia parte solo quando la bomba è davvero sullo schermo
           requestAnimationFrame(() => api.send({ a: 'seen', s: serial }));
         });

@@ -162,8 +162,8 @@ def test_hot_potato_pass_and_single_winner():
     other = next(p for p in game.pids if p != holder)
     game.on_input(holder, {"a": "pass", "to": other, "s": game.serial}, 100.1)
     assert game.holder == holder                     # prima va superata la prova
-    while not game.passed_challenge:
-        game.on_input(holder, {"a": "hit", "i": game.hits, "s": game.serial}, 100.2)
+    while not game.challenge.passed:
+        game.on_input(holder, {"a": "hit", "i": game.challenge.hits, "s": game.serial}, 100.2)
     game.on_input(holder, {"a": "pass", "to": other, "s": game.serial}, 100.3)
     assert game.holder == other
     finish(game, 100.3)

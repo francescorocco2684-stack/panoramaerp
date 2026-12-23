@@ -61,7 +61,7 @@ def hot_potato(data, bot, memory, rng):
     if memory.get("seen") != serial:
         memory["seen"] = serial
         return [{"a": "seen", "s": serial}]
-    return [{"a": "hit", "i": data["hits"], "s": serial}]
+    return [{"a": "hit", "i": data["challenge"]["hits"], "s": serial}]
 
 
 def memory_game(data, bot, memory, rng):

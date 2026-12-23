@@ -1,5 +1,6 @@
 import config
 from minigames.base import Minigame, group_by
+from minigames.challenges import CHALLENGES
 
 
 class HotPotato(Minigame):
@@ -35,14 +36,8 @@ class HotPotato(Minigame):
 
     def _give(self, pid):
         self.holder = pid
-        self.passed_challenge = False
         self.serial = getattr(self, "serial", 0) + 1
-        self.hits = 0
-        self.spots = []
-        while len(self.spots) < 3:
-            spot = [self.rng.randint(12, 88), self.rng.randint(12, 88)]
-            if all(abs(spot[0] - x) + abs(spot[1] - y) > 35 for x, y in self.spots):
-                self.spots.append(spot)
+        self.challenge = self.rng.choice(CHALLENGES)(self.rng)
 
     def handle(self, pid, data, now):
         if pid != self.holder or self.pause or data.get("s") != self.serial:
@@ -50,16 +45,14 @@ class HotPotato(Minigame):
         action = data.get("a")
         if action == "seen":
             self._arm(now)
-        elif action == "hit" and not self.passed_challenge:
-            if data.get("i") == self.hits:
-                self.acted.add(pid)
-                self._arm(now)
-                self.hits += 1
-                self.passed_challenge = self.hits == 3
-        elif action == "pass" and self.passed_challenge:
+        elif action == "pass":
             target = data.get("to")
-            if type(target) is int and target != pid and target in self._alive():
+            if self.challenge.passed and type(target) is int and target != pid \
+                    and target in self._alive():
                 self._give(target)
+        elif self.challenge.handle(data):
+            self.acted.add(pid)
+            self._arm(now)
 
     def tick(self, now):
         if self.done:
@@ -107,7 +100,6 @@ class HotPotato(Minigame):
         state = {"holder": self.holder, "isOut": pid in self.order, "serial": self.serial,
                  "alive": self._alive(), "blasts": self.blasts}
         if pid == self.holder:
-            state["passed"] = self.passed_challenge
-            state["spots"] = self.spots
-            state["hits"] = self.hits
+            state["passed"] = self.challenge.passed
+            state["challenge"] = self.challenge.view()
         return state
