@@ -24,7 +24,7 @@ def run_until(game, condition, now, step=0.05, limit=300):
 
 
 def finish(game, now):
-    return run_until(game, lambda: game.done, now)
+    return run_until(game, lambda: game.done, now, limit=config.MINIGAME_HARD_LIMIT)
 
 
 def flat(groups):
@@ -163,15 +163,23 @@ def test_hot_potato_pass_and_single_winner():
     game.on_input(holder, {"a": "pass", "to": other, "s": game.serial}, 100.1)
     assert game.holder == holder                     # prima va superata la prova
     while not game.passed_challenge:
-        if game.challenge["type"] == "sum":
-            game.on_input(holder, {"a": "answer", "v": game.answer, "s": game.serial}, 100.2)
-        else:
-            game.on_input(holder, {"a": "hit", "i": game.hits, "s": game.serial}, 100.2)
+        game.on_input(holder, {"a": "hit", "i": game.hits, "s": game.serial}, 100.2)
     game.on_input(holder, {"a": "pass", "to": other, "s": game.serial}, 100.3)
     assert game.holder == other
-    now = finish(game, 100.3)
-    assert len(game.order) == 3 and now - 100 < 90
+    finish(game, 100.3)
+    assert len(game.order) == 3
     assert len(game.ranking()[0]) == 1 and game.ranking()[-1] == [game.order[0]]
+
+
+def test_hot_potato_fuse_starts_when_seen_and_lasts_at_least_ten_seconds():
+    for seed in range(30):
+        game = make("hot_potato", 3, seed)
+        assert not game.fuse
+        game.on_input(game.holder, {"a": "seen", "s": game.serial}, 101.0)
+        assert 111.0 <= game.fuse <= 121.0
+    unseen = make("hot_potato", 3)
+    now = run_until(unseen, lambda: unseen.fuse, 100.0)
+    assert now - 100 <= config.POTATO_SEEN_WAIT + 0.1 and unseen.fuse - now >= 10
 
 
 def test_memory_wrong_color_is_out():
@@ -218,3 +226,153 @@ def test_duel_fastest_wins_and_early_loses():
     duel.start(10.0)
     finish(duel, 10.0)
     assert duel.winner is None
+
+
+# --- minigiochi 3, 7, 10, 11, 12, 13 ---
+
+def test_text_tolerance():
+    from minigames.text import clean, close, matches
+    assert matches("  Perché ", "perche")
+    assert matches("ellefante", "elefante")
+    assert not matches("cane", "pane")           # parole corte: nessun errore ammesso
+    assert close("elefanti!!", "elefante") or matches("elefanti!!", "elefante")
+    assert clean("x" * 100, 10) == "x" * 10
+    assert clean(7, 10) == ""
+
+
+def draw_turn(game, now):
+    drawer = game.drawer
+    game.handle(drawer, {"a": "choose", "i": 0}, now)
+    assert game.stage == "draw"
+    return drawer
+
+
+def test_draw_everyone_draws_once_and_scores():
+    game = make("draw_guess", 4)
+    now, drawers = 100.0, []
+    while not game.done:
+        drawer = draw_turn(game, now)
+        drawers.append(drawer)
+        others = [p for p in game.pids if p != drawer]
+        game.handle(others[0], {"a": "guess", "text": game.word.upper()}, now)
+        assert game.guessed[others[0]] == 100
+        now += game.draw_time / 2
+        game.handle(others[1], {"a": "guess", "text": game.word}, now)
+        assert game.guessed[others[1]] == 75
+        game.handle(others[2], {"a": "guess", "text": "zzzzzz"}, now)
+        now = run_until(game, lambda: game.stage == "reveal", now)
+        assert game.drawer_points == 67
+        now = run_until(game, lambda: game.done or game.stage == "choose", now)
+    assert sorted(drawers) == game.pids
+
+
+def test_draw_next_at_once_when_all_guessed_and_skips_absent_drawer():
+    game = make("draw_guess", 3)
+    drawer = draw_turn(game, 100.0)
+    for p in game.pids:
+        if p != drawer:
+            game.handle(p, {"a": "guess", "text": game.word}, 101.0)
+    assert game.stage == "reveal"
+    absent = game.queue[0]
+    game.set_connected(absent, False, 101.0)
+    run_until(game, lambda: game.stage == "choose", 101.0)
+    assert game.drawer != absent and game.turn == 3
+
+
+def test_draw_automatic_word_and_time_by_players():
+    assert [make("draw_guess", n).draw_time for n in (3, 5, 6, 7, 8, 10)] == [45, 45, 35, 35, 25, 25]
+    game = make("draw_guess", 3)
+    run_until(game, lambda: game.stage == "draw", 100.0)
+    assert game.word in game.options
+
+
+def test_draw_rejects_bad_strokes():
+    game = make("draw_guess", 3)
+    drawer = draw_turn(game, 100.0)
+    game.drain_tv()
+    other = next(p for p in game.pids if p != drawer)
+    stroke = {"a": "stroke", "pts": [[1, 2]], "new": True, "c": 0, "w": 0}
+    game.handle(other, stroke, 100.0)
+    game.handle(drawer, {**stroke, "pts": [[1, 2000]]}, 100.0)
+    game.handle(drawer, {**stroke, "c": 99}, 100.0)
+    assert not game.strokes and not game.drain_tv()
+    game.handle(drawer, stroke, 100.0)
+    assert game.tv_snapshot()[0]["strokes"][0]["pts"] == [[1, 2]]
+    assert game.phone_state(other)["word"] is None
+
+
+def test_maze_is_the_same_for_all_and_changes_every_game():
+    a, b = make("tilt_ball", 3, seed=1), make("tilt_ball", 3, seed=2)
+    assert a.phone_state(1)["maze"] == a.phone_state(2)["maze"] != b.phone_state(1)["maze"]
+    assert a.motion and make("shake_bottle").motion and not make("quiz").motion
+
+
+def test_tilting_moves_only_your_own_ball():
+    game = make("tilt_ball", 2)
+    before = game.tv_state()["balls"]
+    now = 100.0
+    for _ in range(20):
+        now += 0.05
+        game.handle(1, {"a": "tilt", "x": 1, "y": 1}, now)
+        game.tick(now)
+    after = game.tv_state()["balls"]
+    assert after[1] != before[1] and after[2] == before[2]
+
+
+def test_shaking_faster_fills_the_bottle_first():
+    game = make("shake_bottle", 2)
+    now = 100.0
+    while not game.done:
+        now += 0.1
+        game.handle(1, {"a": "shake", "n": 2}, now)
+        if int(now * 10) % 4 == 0:
+            game.handle(2, {"a": "shake", "n": 0.5}, now)
+        game.tick(now)
+    assert game.ranking() == [[1], [2]]
+
+
+def test_dragon_punishes_hits_on_the_shield():
+    game = make("dragon", 2)
+    start, end = (t / 1000 for t in game.phone_state(1)["shields"][0])
+    game.handle(1, {"a": "tap"}, 100.5)
+    hp = game.phone_state(1)["hp"]
+    game.handle(1, {"a": "tap"}, start + 0.1)            # entro la tolleranza
+    assert game.phone_state(1)["hp"] == hp
+    game.handle(1, {"a": "tap"}, (start + end) / 2)
+    assert game.phone_state(1)["hp"] == hp - 1
+    assert game.phone_state(2)["hp"] == hp
+
+
+def test_price_closest_wins():
+    game = make("price_guess", 3)
+    now = 100.0
+    while not game.done:
+        if game.stage == "ask":
+            price = game.items[game.index][2]
+            game.handle(1, {"a": "price", "q": game.index, "v": price}, now)
+            game.handle(2, {"a": "price", "q": game.index, "v": price * 1.5}, now)
+        now += 0.5
+        game.tick(now)
+    assert game.ranking() == [[1], [2], [3]]
+
+
+def test_liar_rejects_the_truth_and_your_own_lie():
+    game = make("liar", 3)
+    truth = game.questions[0][1]
+    game.handle(1, {"a": "lie", "text": truth.upper()}, 100.0)
+    assert game.phone_state(1)["mine"] is None and game.phone_state(1)["rejected"] == 1
+    for p, text in ((1, "bugia uno"), (2, "bugia due"), (3, "bugia tre")):
+        game.handle(p, {"a": "lie", "text": text}, 101.0)
+    assert game.stage == "vote"
+    options = game.phone_state(1)["options"]
+    assert len(options) == 4
+    own = next(i for i, o in enumerate(options) if o["own"])
+    game.handle(1, {"a": "vote", "i": own}, 102.0)
+    assert game.phone_state(1)["vote"] is None
+    true = next(i for i, o in enumerate(options) if o["text"].lower() == truth.lower())
+    two = next(i for i, o in enumerate(options) if o["text"] == "bugia due")
+    game.handle(1, {"a": "vote", "i": true}, 102.0)
+    game.handle(3, {"a": "vote", "i": two}, 102.0)
+    game.handle(2, {"a": "vote", "i": true}, 102.0)
+    assert game.stage == "reveal"
+    assert game.tv_state()["points"] == {1: 100, 2: 160, 3: 0}

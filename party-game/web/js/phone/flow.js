@@ -4,6 +4,7 @@ import { avatar } from '../animals.js';
 import { minigame } from '../mg/index.js';
 import { timerBar } from '../mg/kit.js';
 import { header, discardPanel } from './game.js';
+import { sensorBar } from '../sensors.js';
 
 export function prelobby(root, api) {
   const changed = keyed();
@@ -19,7 +20,9 @@ export function prelobby(root, api) {
             class: 'big ' + (ready ? 'good' : 'primary'), style: 'min-height:140px;font-size:36px', disabled: ready,
             onclick: () => api.send({ t: 'ready' }),
           }, ready ? '✔ Pronto!' : 'Pronto'),
-            h('p', null, s.countdown ? 'Si parte!' : `Pronti: ${s.ready.length} di ${s.players.length}`)),
+            h('p', null, s.countdown ? 'Si parte!' : `Pronti: ${s.ready.length} di ${s.players.length}`),
+            // il permesso per i sensori su iPhone va chiesto con un tocco, meglio prima di iniziare
+            s.mg.motion && me ? sensorBar() : null),
           s.host && !s.countdown ? h('button', { class: 'small host', onclick: () => api.send({ t: 'host', a: 'skip' }) }, '⏭ Inizia senza aspettare') : '');
       });
     },

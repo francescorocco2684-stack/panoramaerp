@@ -61,6 +61,9 @@ class Match:
                        "maxHp": self.game.max_hp, "sound": self.settings["sound"],
                        "stepTime": config.STEP_TIME,
                        "dieTime": DICE_TIME})
+            if conn.role == "tv" and self.mg:
+                for message in self.mg.tv_snapshot():
+                    conn.send({"t": "mg", **message})
 
     def _send_events(self, events):
         if not events:
@@ -308,6 +311,10 @@ class Match:
                 self.countdown = now + config.COUNTDOWN
         elif self.phase == "minigame":
             self.mg.tick(now)
+            for message in self.mg.drain_tv():
+                for conn in self.room.conns:
+                    if conn.role == "tv":
+                        conn.send({"t": "mg", **message})
             if self.mg.done or now - self.mg_started > config.MINIGAME_HARD_LIMIT:
                 if not self.mg.done:
                     self.mg.force_end(now)
@@ -356,7 +363,7 @@ class Match:
         elif self.phase == "prelobby":
             cls = self.mg_class
             view["mg"] = {"id": cls.id, "name": cls.name, "summary": cls.summary,
-                          "rules": cls.rules}
+                          "rules": cls.rules, "motion": cls.motion}
             view["ready"] = sorted(self.ready)
             view["countdown"] = ms(self.countdown) if self.countdown else 0
         elif self.phase == "minigame":

@@ -101,7 +101,7 @@ DUEL_WINDOW = 2.5
 DUEL_REVEAL = 3.0
 
 # --- Minigiochi --------------------------------------------------------------
-MINIGAME_HARD_LIMIT = 200    # sicurezza: nessun minigioco dura di più
+MINIGAME_HARD_LIMIT = 600    # sicurezza: nessun minigioco dura di più
 MAX_TAPS_PER_SEC = 14        # limite anti-autoclick
 TAP_BURST = 5
 
@@ -131,14 +131,13 @@ DOORS_TIME = 7
 DOORS_REVEAL = 3
 DOORS_MAX_ROUNDS = 8
 
-POTATO_FUSE_CROWD = (5.0, 8.0)    # con più di 4 in gioco
-POTATO_FUSE_FEW = (8.0, 14.0)
+POTATO_FUSE = (10.0, 20.0)       # la miccia: mai sotto i 10 secondi
+POTATO_SEEN_WAIT = 2.0           # se il telefono non conferma, la miccia parte lo stesso
 POTATO_PAUSE = 2.0
-POTATO_LIMIT = 110
+POTATO_LIMIT = 240
 
-DRAW_TURNS = 2
-DRAW_CHOOSE_TIME = 10
-DRAW_TIME = 50
+DRAW_CHOOSE_TIME = 8
+DRAW_TIMES = ((5, 45), (7, 35), (10, 25))    # (fino a quanti giocatori, secondi per disegno)
 DRAW_REVEAL = 4
 DRAW_MAX_POINTS = 6000
 

@@ -215,6 +215,8 @@ async def main(args, port, log):
     readers = [asyncio.create_task(bot.read()) for bot in bots]
     for i, bot in enumerate(bots[:-1]):
         await bot.send({"t": "join", "name": f"Bot{i + 1}", "animal": ANIMALS[i], "color": COLORS[i]})
+        while i == 0 and bot.pid is None:          # il primo a entrare è l'host
+            await asyncio.sleep(0.01)
     host = bots[0]
     for number, (mode, target) in enumerate((("rounds", args.rounds), ("trophies", args.trophies))):
         print(f"Partita {number + 1}: {mode} {target}, {args.players} bot")
@@ -270,9 +272,12 @@ if __name__ == "__main__":
             server.terminate()
             server.wait()
         log.seek(0)
-        problems = report(log.read())
+        text = log.read()
+        problems = report(text)
     if failure:
         problems.insert(0, failure)
+        problems.append("log del server: " + text[-3000:])
+        problems.append(f"errori ricevuti dai client: {stats['errors']}")
     for p in problems:
         print("PROBLEMA:", p)
     print("ESITO:", "FALLITO" if problems else "OK")

@@ -85,6 +85,14 @@ class Minigame:
         groups = [[p for p in g if p not in out] for g in self.ranking()]
         return [g for g in groups if g]
 
+    def drain_tv(self):
+        """Messaggi incrementali per la TV (per i dati troppo grandi per lo stato)."""
+        return []
+
+    def tv_snapshot(self):
+        """Gli stessi dati per intero, per una TV che si collega a metà."""
+        return []
+
     def force_end(self, now):
         self.done = True
 

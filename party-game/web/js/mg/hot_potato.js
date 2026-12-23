@@ -67,20 +67,27 @@ export default {
               return p && h('button', { class: 'person', style: 'min-height:56px', onclick: () => api.send({ a: 'pass', to: id, s: d.serial }) }, avatar(p.animal, p.color, 36), h('span', { class: 'name' }, p.name));
             })));
           }
-          if (d.challenge.type === 'sum') {
-            set(head, '💣 Quanto fa?');
-            return fill(body, h('div', { class: 'huge' }, d.challenge.text), h('div', { class: 'row' }, d.challenge.options.map(v => h('button', { class: 'big primary', onclick: () => api.send({ a: 'answer', v, s: d.serial }) }, v))));
-          }
           set(head, '💣 Colpisci i 3 bersagli!');
           const area = h('div', { style: 'position:relative;width:100%;height:100%;min-height:300px;touch-action:none' });
-          d.challenge.spots.forEach(([x, y], i) => {
-            if (i < hits) return;
+          const serial = d.serial;
+          const target = i => {
+            const [x, y] = d.spots[i];
             area.append(h('button', {
-              class: 'primary target', style: `position:absolute;left:calc(${x}% - 40px);top:calc(${y}% - 40px);width:80px;height:80px;border-radius:50%;font-size:30px;padding:0`,
-              onpointerdown: e => { e.preventDefault(); if (i !== hits) return; hits++; api.send({ a: 'hit', i, s: d.serial }); e.target.remove(); },
+              class: 'primary target', style: `position:absolute;left:calc(${x}% - 42px);top:calc(${y}% - 42px);width:84px;height:84px;border-radius:50%;font-size:32px;padding:0`,
+              onpointerdown: e => {
+                e.preventDefault();
+                e.currentTarget.remove();
+                api.send({ a: 'hit', i, s: serial });
+                hits = i + 1;
+                // il prossimo compare dopo un attimo, in un altro punto
+                if (hits < 3) setTimeout(() => { if (area.isConnected) target(hits); }, 450);
+              },
             }, i + 1));
-          });
+          };
+          if (hits < 3) target(hits);
           fill(body, area);
+          // la miccia parte solo quando la bomba è davvero sullo schermo
+          requestAnimationFrame(() => api.send({ a: 'seen', s: serial }));
         });
       },
       destroy() { root.style.background = ''; },
