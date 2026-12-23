@@ -1,4 +1,4 @@
-import { h, clear, fill, keyed } from '../dom.js';
+import { h, fill, keyed, GAME_NAME } from '../dom.js';
 import { avatar } from '../animals.js';
 import { settingsPanel, summary } from '../settings.js';
 
@@ -11,7 +11,7 @@ export default function lobby(root, api) {
   const panel = settingsPanel(api.send);
   let latest = null;
   root.append(h('div', { class: 'layer lobby' },
-    h('h1', { class: 'title' }, 'Festa in salotto'),
+    h('h1', { class: 'title' }, GAME_NAME),
     h('div', { class: 'panel joinbox' }, h('h2', null, 'Entra dal telefono'), h('img', { src: '/qr.svg', alt: 'QR' }), url),
     h('div', { class: 'panel' }, seats, controls, error)));
 

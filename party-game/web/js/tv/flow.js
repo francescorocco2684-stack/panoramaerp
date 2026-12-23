@@ -1,5 +1,5 @@
 // Pre-lobby, minigioco, classifica e fine partita in TV.
-import { h, clear, fill, keyed, set } from '../dom.js';
+import { h, clear, fill, keyed, set, GAME_NAME } from '../dom.js';
 import { avatar } from '../animals.js';
 import { sfx } from './sound.js';
 import { minigame } from '../mg/index.js';
@@ -103,7 +103,7 @@ export function end(root, api) {
       const byId = new Map(s.players.map(p => [p.id, p]));
       changed([s.standings, s.winners, s.players, s.host], () => {
         const winners = s.winners.map(id => byId.get(id)).filter(Boolean);
-        fill(box, h('h1', { class: 'title' }, winners.length > 1 ? 'Vittoria a pari merito!' : 'Abbiamo un vincitore!'),
+        fill(box, h('h2', null, GAME_NAME), h('h1', { class: 'title' }, winners.length > 1 ? 'Vittoria a pari merito!' : 'Abbiamo un vincitore!'),
           h('div', { class: 'ready' }, winners.map(p => h('div', { class: 'r', style: 'width:auto' }, avatar(p.animal, p.color, 200), h('span', { style: 'font-size:48px' }, '👑 ' + p.name)))),
           h('div', { class: 'ranking' }, s.standings.map((id, i) => {
             const p = byId.get(id);

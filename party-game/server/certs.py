@@ -4,7 +4,7 @@ import ipaddress
 from pathlib import Path
 
 
-def ensure_cert(directory, ip):
+def ensure_cert(directory, ip, title="Gioco locale"):
     """Ritorna (cert, key), rigenerandoli se cambia l'indirizzo IP."""
     from cryptography import x509
     from cryptography.hazmat.primitives import hashes, serialization
@@ -23,7 +23,7 @@ def ensure_cert(directory, ip):
             return str(cert_path), str(key_path)
 
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Party Game locale")])
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, title)])
     names = [x509.DNSName("localhost"), x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]
     if ip != "127.0.0.1":
         names.append(x509.IPAddress(ipaddress.ip_address(ip)))

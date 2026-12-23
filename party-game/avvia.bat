@@ -1,5 +1,5 @@
 @echo off
-rem Avvio per Windows: crea l'ambiente la prima volta, poi parte.
+rem Avvio per Windows (nome e titolo della finestra li mette run.py, da config.py): crea l'ambiente la prima volta, poi parte.
 cd /d "%~dp0"
 if not exist .venv\Scripts\python.exe (
   py -3 -m venv .venv 2>nul || python -m venv .venv

@@ -82,3 +82,10 @@ def test_rate_limit_and_garbage():
     for _ in range(500):
         room.receive(conn, {"t": "ping", "c": 1})
     assert len(conn.outbox) <= config.MSG_BURST
+
+
+def test_pages_show_the_game_name():
+    from server.app import page
+    for name in ("phone.html", "tv.html"):
+        body = page(name).body.decode()
+        assert config.GAME_NAME in body and "{{" not in body

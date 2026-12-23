@@ -39,3 +39,6 @@ export function loop(fn) {
   id = requestAnimationFrame(step);
   return () => { on = false; cancelAnimationFrame(id); };
 }
+
+// il nome arriva da config.py, inserito dal server nella pagina
+export const GAME_NAME = document.querySelector('meta[name=game-name]')?.content || '';

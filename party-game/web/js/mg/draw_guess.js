@@ -101,10 +101,10 @@ export default {
       canvas.addEventListener('pointerup', up);
       canvas.addEventListener('pointercancel', up);
       clearInterval(timer); timer = setInterval(flush, 90);
-      const palette = h('div', { style: 'display:flex;gap:6px;justify-content:center;flex-wrap:wrap' });
+      const palette = h('div', { style: 'display:grid;grid-template-columns:repeat(8,1fr);gap:6px;width:100%' });
       const sizes = h('div', { style: 'display:flex;gap:6px;justify-content:center' });
       const tools = () => [fill(palette,
-        COLORS.map((col, i) => h('button', { class: 'swatch' + (color === i ? ' on' : ''), style: `background:${col};width:34px;height:34px;padding:0`, 'aria-label': i === 7 ? 'Gomma' : 'Colore ' + (i + 1), onclick: () => { flush(); color = i; if (i === 7) width = 2; tools(); } }, i === 7 ? '🧽' : ''))), fill(sizes,
+        COLORS.map((col, i) => h('button', { class: 'swatch' + (color === i ? ' on' : ''), style: `background:${col};width:100%;height:auto;min-width:0;min-height:0;aspect-ratio:1;padding:0`, 'aria-label': i === 7 ? 'Gomma' : 'Colore ' + (i + 1), onclick: () => { flush(); color = i; if (i === 7) width = 2; tools(); } }, i === 7 ? '🧽' : ''))), fill(sizes,
         WIDTHS.map((w, i) => h('button', { class: 'small' + (width === i ? ' primary' : ''), onclick: () => { flush(); width = i; tools(); } }, ['•', '●', '⬤'][i])),
         h('button', { class: 'small danger', onclick: () => { buffer = []; c.clearRect(0, 0, 600, 600); api.send({ a: 'clear' }); } }, '🗑️'))];
       tools();

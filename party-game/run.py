@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Avvia il server del party game: python run.py"""
+"""Avvia il server del gioco: python run.py"""
 import argparse
 import sys
 import threading
@@ -25,7 +25,7 @@ except ImportError as err:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Party game da salotto")
+    parser = argparse.ArgumentParser(description=config.GAME_NAME)
     parser.add_argument("--ip", help="indirizzo IP del PC nella rete di casa")
     parser.add_argument("--port", type=int, default=config.PORT)
     parser.add_argument("--https", action="store_true",
@@ -40,7 +40,7 @@ def main():
     url = f"{scheme}://{ip}:{args.port}/"
     ssl = {}
     if args.https:
-        cert, key = ensure_cert(ROOT / "certs", ip)
+        cert, key = ensure_cert(ROOT / "certs", ip, config.GAME_NAME)
         ssl = {"ssl_certfile": cert, "ssl_keyfile": key}
 
     start = time.monotonic()
@@ -48,7 +48,11 @@ def main():
     room = Room(lambda: (time.monotonic() - start) * args.speed, url=url,
                 speed=args.speed, minigame_order=order)
     tv = f"{scheme}://127.0.0.1:{args.port}/tv"
-    print(f"\n  Pagina TV (su questo PC):  {tv}")
+    if sys.platform == "win32":
+        import ctypes
+        ctypes.windll.kernel32.SetConsoleTitleW(config.GAME_NAME)
+    print(f"\n  === {config.GAME_NAME} ===")
+    print(f"  Pagina TV (su questo PC):  {tv}")
     print(f"  Telefoni (stessa Wi-Fi):   {url}")
     if ip == "127.0.0.1":
         print("  ATTENZIONE: rete non trovata, usa --ip per indicare l'indirizzo del PC.")

@@ -1,4 +1,4 @@
-import { h, clear, fill, keyed } from '../dom.js';
+import { h, fill, keyed, GAME_NAME } from '../dom.js';
 import { avatar, ANIMAL_NAMES } from '../animals.js';
 import { settingsPanel, summary } from '../settings.js';
 
@@ -9,7 +9,7 @@ export default function lobby(root, api) {
   const animals = h('div', { class: 'grid' }), colors = h('div', { class: 'grid' });
   const error = h('div', { class: 'error' });
   const join = h('button', { class: 'primary big', onclick: submit }, 'Entra in partita');
-  const form = h('div', { class: 'screen scroll' }, h('h1', null, '🎲 Party Game'), name,
+  const form = h('div', { class: 'screen scroll' }, h('h1', null, `🎲 ${GAME_NAME}`), name,
     h('h2', null, 'Animaletto'), animals, h('h2', null, 'Colore'), colors, error, join);
   const waiting = h('div', { class: 'screen scroll' });
   root.append(form, waiting);

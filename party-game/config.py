@@ -1,5 +1,7 @@
 """Tutti i valori di bilanciamento e i tempi di gioco stanno qui (in secondi)."""
 
+GAME_NAME = "Party Panic"   # l'unico punto in cui sta il nome del gioco
+
 # --- Server -----------------------------------------------------------------
 PORT = 8000
 TICK_HZ = 30

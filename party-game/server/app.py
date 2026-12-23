@@ -1,5 +1,6 @@
 """Server FastAPI: pagine statiche, QR e WebSocket."""
 import asyncio
+import html
 import io
 import json
 import logging
@@ -9,7 +10,7 @@ from urllib.parse import urlsplit
 
 import segno
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 import config
@@ -41,6 +42,12 @@ class Hub:
             await asyncio.sleep(1 / config.TICK_HZ)
 
 
+def page(name):
+    """Una pagina HTML con il nome del gioco al suo posto."""
+    text = (WEB / name).read_text(encoding="utf-8")
+    return HTMLResponse(text.replace("{{GAME_NAME}}", html.escape(config.GAME_NAME)))
+
+
 def create_app(room):
     hub = Hub(room)
 
@@ -61,11 +68,11 @@ def create_app(room):
 
     @app.get("/")
     def phone():
-        return FileResponse(WEB / "phone.html")
+        return page("phone.html")
 
     @app.get("/tv")
     def tv():
-        return FileResponse(WEB / "tv.html")
+        return page("tv.html")
 
     @app.get("/qr.svg")
     def qr():

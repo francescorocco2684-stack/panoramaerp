@@ -1,5 +1,5 @@
 // Pre-lobby, minigioco, premi e fine partita sul telefono.
-import { h, clear, fill, keyed } from '../dom.js';
+import { h, clear, fill, keyed, GAME_NAME } from '../dom.js';
 import { avatar } from '../animals.js';
 import { minigame } from '../mg/index.js';
 import { timerBar } from '../mg/kit.js';
@@ -90,7 +90,7 @@ export function end(root, api) {
       changed([s.standings, s.winners, s.players, s.host], () => {
         const byId = new Map(s.players.map(p => [p.id, p]));
         const won = s.winners.includes(s.you);
-        fill(el, h('h1', null, won ? '👑 Hai vinto!' : 'Partita finita'),
+        fill(el, h('p', { class: 'muted' }, GAME_NAME), h('h1', null, won ? '👑 Hai vinto!' : 'Partita finita'),
           h('div', { class: 'list card' }, s.standings.map((id, i) => {
             const p = byId.get(id);
             return p && h('div', { class: 'person' }, h('b', null, (i + 1) + '°'), avatar(p.animal, p.color, 34), h('span', { class: 'name' }, p.name), h('span', { class: 'stats' }, `🏆 ${p.trophies} 🪙 ${p.coins}`));
