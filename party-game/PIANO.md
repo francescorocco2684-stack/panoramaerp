@@ -156,7 +156,8 @@ solo Disegna e Bugiardo). Tutti danno una classifica individuale; nei giochi a s
 10. **Scuoti la bottiglia**: scuoti (o sfrega) fino a farla esplodere.
 11. **Contrattacco del drago**: si tappa tutti insieme per colpirlo; quando alza lo scudo (segnale anche sul telefono,
     con breve tolleranza) bisogna fermarsi o si perdono HP del minigioco. Classifica per danno.
-12. **Prezzo giusto**: si indovina il prezzo di un oggetto, vince il più vicino. Almeno 40 oggetti.
+12. **Stima giusta**: domande con un numero vero come risposta (altezze, distanze, quantità); vince la precisione media
+    migliore. Sostituisce Prezzo giusto, perché i prezzi di riferimento non sono uguali per tutti. Almeno 40 domande.
 13. **Bugiardo**: ognuno scrive una risposta falsa a una domanda strana, poi si vota quella vera. Minimo 3 giocatori.
     Almeno 40 domande con risposta verificata.
 

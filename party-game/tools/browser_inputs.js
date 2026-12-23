@@ -21,11 +21,11 @@ const HANDLERS = {
     await page.mouse.up();
   },
   async dragon(page) { for (let i = 0; i < 3; i++) await press(page, '.pad.good'); },
-  async price_guess(page, s, { tap, shot }) {
+  async estimate(page, s, { tap, shot }) {
     if (s.data.stage !== 'ask' || s.data.mine !== null) return;
     await tap(page, `.keys button >> nth=${Math.floor(Math.random() * 9)}`);
     await tap(page, '.keys button[data-key="0"]');
-    await shot(page, 'phone-price-typing');
+    await shot(page, 'phone-estimate-typing');
     if (Math.random() < .3) await tap(page, 'button:has-text("Conferma")');
   },
   async liar(page, s, { tap, shot, index }) {

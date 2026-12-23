@@ -131,10 +131,10 @@ def dragon(data, bot, memory, rng):
     return [{"a": "tap"}] if data["hp"] and rng.random() < 0.4 else []
 
 
-def price_guess(data, bot, memory, rng):
+def estimate(data, bot, memory, rng):
     if data["stage"] != "ask" or data["mine"] is not None or rng.random() > 0.05:
         return []
-    return [{"a": "price", "q": data["q"], "v": rng.choice((1, 5, 20, 100, 500))}]
+    return [{"a": "guess", "q": data["q"], "v": rng.choice((1, 5, 20, 100, 500))}]
 
 
 def liar(data, bot, memory, rng):
@@ -147,4 +147,4 @@ def liar(data, bot, memory, rng):
 
 
 HANDLERS.update(tilt_ball=tilt_ball, draw_guess=draw_guess, shake_bottle=shake_bottle,
-                dragon=dragon, price_guess=price_guess, liar=liar)
+                dragon=dragon, estimate=estimate, liar=liar)

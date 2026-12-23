@@ -35,10 +35,10 @@ Scelte fatte dove `PIANO.md` non diceva nulla, o dove due indicazioni si scontra
 - Pallina: i bit delle pareti, il labirinto e la fisica sono calcolati dal server; il telefono manda solo
   l'inclinazione. Il joystick, mentre lo si tocca, prevale sul sensore.
 - Scuoti la bottiglia: c'è un tetto alla velocità di riempimento, per non premiare chi manda messaggi finti.
-- Prezzo giusto: punteggio sull'errore relativo, con un massimo per oggetto; chi non risponde prende il massimo.
-  I prezzi sono indicativi, da scontrino italiano medio.
+- Stima giusta: precisione = numero più piccolo diviso il più grande, così metà e doppio valgono uguale;
+  chi non risponde prende 0. Le risposte sono misure controllate su fonti pubblicate, o ricavabili con un calcolo.
 - Bugiardo: 2 domande; bugie identiche vengono unite; non si può scrivere la risposta vera né votare la propria.
-- Le domande del quiz (109), le parole, i prezzi e le curiosità sono scritte a mano: conviene rileggerle.
+- Le domande del quiz (109), le parole e le curiosità sono scritte a mano: conviene rileggerle.
 
 ## Tabellone
 - La mappa "Il giardino" ha un anello esterno di 34 caselle e tre scorciatoie interne con più danni.

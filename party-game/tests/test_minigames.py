@@ -5,7 +5,9 @@ import pytest
 
 import config
 from minigames import REGISTRY, Bag
+from minigames.data.estimates_it import QUESTIONS
 from minigames.duel import Duel
+from minigames.estimate import precision
 
 
 def make(game_id, n=4, seed=1):
@@ -56,7 +58,7 @@ def test_garbage_input_and_disconnections(game_id):
             {"a": "press", "c": 99, "r": "1"}, {"a": "pick", "door": -1}, {"a": "answer", "c": []},
             {"a": "pass", "to": "1", "s": 1}, {"a": "guess", "text": 5}, {"a": "stroke", "pts": "a"},
             {"a": "tilt", "x": float("nan"), "y": {}}, {"a": "shake", "n": float("inf")},
-            {"a": "price", "v": -1}, {"a": "vote", "i": 1e9}, {"a": "lie", "text": None},
+            {"a": "guess", "v": -1}, {"a": "vote", "i": 1e9}, {"a": "lie", "text": None},
             {"a": "choose", "i": "0"}, {"a": "hit", "i": None, "s": None}]
     now = 100.0
     for i in range(2000):
@@ -343,17 +345,27 @@ def test_dragon_punishes_hits_on_the_shield():
     assert game.phone_state(2)["hp"] == hp
 
 
-def test_price_closest_wins():
-    game = make("price_guess", 3)
+def test_estimate_closest_wins():
+    game = make("estimate", 3)
     now = 100.0
     while not game.done:
         if game.stage == "ask":
-            price = game.items[game.index][2]
-            game.handle(1, {"a": "price", "q": game.index, "v": price}, now)
-            game.handle(2, {"a": "price", "q": game.index, "v": price * 1.5}, now)
+            answer = game.items[game.index][2]
+            game.handle(1, {"a": "guess", "q": game.index, "v": answer}, now)
+            game.handle(2, {"a": "guess", "q": game.index, "v": answer * 1.5}, now)
         now += 0.5
         game.tick(now)
     assert game.ranking() == [[1], [2], [3]]
+
+
+def test_estimate_half_and_double_are_equally_wrong():
+    assert precision(50, 100) == precision(200, 100) == 0.5
+    assert precision(None, 100) == precision(0, 100) == 0 < precision(100000, 100)
+
+
+def test_estimate_questions_are_usable():
+    assert len(QUESTIONS) >= 40 and len({q[1] for q in QUESTIONS}) == len(QUESTIONS)
+    assert all(q[2] > 0 and q[3] and round(q[2], 2) == q[2] < 1e7 for q in QUESTIONS)
 
 
 def test_liar_rejects_the_truth_and_your_own_lie():

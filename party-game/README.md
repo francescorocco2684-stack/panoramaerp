@@ -76,7 +76,7 @@ in tempo reale: avvia senza `--https` e usa i comandi a tocco.
   un file in `maps/` e cambia `MAP` in `config.py`.
 - **Nuovo minigioco**: una classe che estende `minigames/base.py`, registrata in `minigames/__init__.py`,
   e la grafica in `web/js/mg/<id>.js` (`demo`, `tv`, `phone`). Il motore non va toccato.
-- **Domande, parole, prezzi**: in `minigames/data/`.
+- **Domande, parole, stime**: in `minigames/data/`.
 - **Prova della Patata bollente**: in `minigames/challenges.py` e `web/js/mg/challenge_targets.js`; se ne possono
   aggiungere altre senza toccare il minigioco.
 
