@@ -1,0 +1,21 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #2b2233; --paper: #fff8ea; --card: #ffffff; --accent: #ff7a1a; --accent2: #7a4de8;
+  --ok: #27a844; --bad: #e03a4e; --muted: #857a92; --gold: #f5b700;
+  font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+}
+body { color: var(--ink); overflow: hidden; }
+button {
+  font: inherit; font-weight: bold; border: 3px solid var(--ink); border-radius: 18px;
+  background: var(--card); color: var(--ink); padding: .7em 1em; cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+button:disabled { opacity: .4; cursor: default; }
+button.primary { background: var(--accent); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.3); }
+button.secondary { background: var(--accent2); color: #fff; }
+button.good { background: var(--ok); color: #fff; }
+button.danger { background: var(--bad); color: #fff; }
+.avatar { display: inline-block; vertical-align: middle; flex: none; }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
