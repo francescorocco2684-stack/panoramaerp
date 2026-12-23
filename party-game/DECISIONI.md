@@ -3,7 +3,7 @@
 Scelte fatte dove `PIANO.md` non diceva nulla, o dove due indicazioni si scontravano.
 
 ## Turni e oggetti
-- La trappola scatta anche passandoci sopra, non solo fermandosi (`TRAP_ON_PASS`).
+- La trappola scatta solo se ci si ferma sopra (deciso da Francesco; `TRAP_ON_PASS` in `config.py`).
 - Lo scudo ferma la trappola, ogni oggetto ostile (schizzo della bomba compreso) e il Tornado.
   Non protegge chi lancia la bomba dal proprio schizzo.
 - Il fantasma non è bersagliabile e ignora schizzi, Tornado e trappole fino al suo turno successivo.

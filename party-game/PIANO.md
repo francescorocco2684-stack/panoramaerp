@@ -1,4 +1,4 @@
-# Party Panic: piano di costruzione
+# Panic Party: piano di costruzione
 
 Gioco da tavolo a turni con minigiochi, ispirato a Pummel Party. Un PC fa da server e mostra
 il tabellone in Chrome (trasmesso alla TV via Chromecast); ognuno gioca dal browser del telefono,
@@ -7,7 +7,7 @@ senza installare nulla. Tutto gira in rete locale. Interfaccia in italiano. Da 2
 Le voci marcate **[default]** sono scelte di progetto non ancora confermate: vanno in
 `config.py` (se numeriche) così da poterle cambiare facilmente.
 
-**Nome ufficiale: Party Panic.** Va mostrato in lobby, titoli delle pagine, schermata finale, README e script di avvio.
+**Nome ufficiale: Panic Party.** Va mostrato in lobby, titoli delle pagine, schermata finale, README e script di avvio.
 Sta in un solo punto (`GAME_NAME` in `config.py`). La cartella resta `party-game/`; i testi restano in italiano.
 
 ## 1. Vincoli tecnici
@@ -104,7 +104,7 @@ Scambio e Teletrasporto sono rari.
 
 | Oggetto | Effetto |
 |---|---|
-| Trappola | Si piazza su una casella; chi ci finisce perde 10 HP, poi sparisce |
+| Trappola | Si piazza su una casella; scatta solo se ci si ferma: 10 HP persi, poi sparisce |
 | Ghiaccio | Un avversario salta il prossimo turno |
 | Calamita | Ruba 5 monete a un avversario |
 | Razzo | Chi lo usa avanza di 5 caselle in più dopo il lancio |

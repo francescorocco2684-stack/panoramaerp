@@ -1,6 +1,6 @@
 """Tutti i valori di bilanciamento e i tempi di gioco stanno qui (in secondi)."""
 
-GAME_NAME = "Party Panic"   # l'unico punto in cui sta il nome del gioco
+GAME_NAME = "Panic Party"   # l'unico punto in cui sta il nome del gioco
 
 # --- Server -----------------------------------------------------------------
 PORT = 8000
@@ -32,7 +32,7 @@ CHEST_COST_CHOICES = (10, 15, 20, 25, 30)
 TURN_TIMEOUT_CHOICES = (15, 30, 45, 60)
 ITEM_BEFORE_DICE = True      # l'oggetto si usa prima del dado
 CHEST_ON_PASS = True         # il forziere si apre anche solo passandoci
-TRAP_ON_PASS = True          # la trappola scatta anche passandoci
+TRAP_ON_PASS = False         # la trappola scatta solo fermandosi sulla casella
 CHEST_MIN_START_DIST = 8     # primo forziere lontano dalla partenza
 CHEST_MIN_DIST = 8           # il nuovo forziere dista almeno tanto dal precedente
 DIE_SIDES = 6

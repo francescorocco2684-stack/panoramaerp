@@ -1,4 +1,4 @@
-# Party Panic
+# Panic Party
 
 Gioco da tavolo a turni con 13 minigiochi, da 2 a 10 persone. Un PC fa da server e mostra il
 tabellone (sulla TV tramite Chromecast); ognuno gioca dal browser del proprio telefono, senza
@@ -35,7 +35,7 @@ Se i telefoni non riescono ad aprire la pagina:
 - controlla che la Wi-Fi di casa sia segnata come **rete privata** (Impostazioni → Rete e Internet → Wi-Fi → proprietà);
 - in *Sicurezza di Windows → Firewall → Consenti app attraverso il firewall* abilita `python.exe` sulle reti private;
 - oppure, da PowerShell come amministratore:
-  `New-NetFirewallRule -DisplayName "Party Panic" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private`;
+  `New-NetFirewallRule -DisplayName "Panic Party" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private`;
 - evita la rete "ospiti" del router: di solito isola i dispositivi fra loro.
 
 ## Mandare il tabellone sulla TV

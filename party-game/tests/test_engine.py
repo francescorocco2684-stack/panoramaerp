@@ -301,15 +301,13 @@ def test_catalogue_has_15_items():
     assert set(ITEMS) == set(config.ITEM_WEIGHTS_FIRST) == set(config.ITEM_WEIGHTS_LAST)
 
 
-def test_trap_triggers_once_also_when_passing():
+def test_trap_triggers_only_when_stopping_on_it():
     game = make()
-    give(game, 1, "trap")
-    game.use_item(1, "trap", square=3)
-    game.roll(1)
     game.traps = {3}
-    game.players[1].pos = 10
-    roll(game, 5)                                   # giocatore 2 passa sulla 3
-    assert game.players[2].hp == 20 and game.players[2].pos == 5 and not game.traps
+    roll(game, 5)                                   # giocatore 1 ci passa sopra: niente
+    assert game.players[1].hp == 30 and game.players[1].pos == 5 and game.traps == {3}
+    roll(game, 3)                                   # giocatore 2 ci si ferma
+    assert game.players[2].hp == 20 and game.players[2].pos == 3 and not game.traps
 
 
 def test_trap_cannot_be_placed_on_start_chest_or_twice():
@@ -322,11 +320,11 @@ def test_trap_cannot_be_placed_on_start_chest_or_twice():
     assert game.players[1].inventory == ["trap"]
 
 
-def test_trap_kills_and_stops_movement():
+def test_trap_kills_and_sends_to_start():
     game = make()
     game.traps = {2}
     game.players[1].hp = 10
-    roll(game, 6)
+    roll(game, 2)
     assert game.players[1].pos == 0 and game.players[1].hp == 30 and game.current == 2
 
 
@@ -478,7 +476,7 @@ def test_shield_blocks_trap():
     game = make()
     game.traps = {2}
     game.players[1].shield = True
-    roll(game, 4)
+    roll(game, 2)
     assert game.players[1].hp == 30 and not game.traps and not game.players[1].shield
 
 
@@ -487,7 +485,7 @@ def test_ghost_crosses_traps_and_expires():
     game.traps = {2}
     give(game, 1, "ghost")
     game.use_item(1, "ghost")
-    game.roll(1)
+    roll(game, 2)                                   # si ferma sulla trappola: non scatta
     assert game.players[1].hp == 30 and game.traps == {2}
     assert game.players[1].ghost                    # dura fino al suo prossimo turno
     game.players[2].pos = game.players[1].pos
